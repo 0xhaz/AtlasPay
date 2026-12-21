@@ -1,6 +1,6 @@
 # AtlasPay
 
-A responsive travel-wallet demo, built on localhost before testnet deployment. All balances, accounts and activity are synthetic. The restricted Anthropic integration uses a local backend key. Real T3 remains a later integration.
+A responsive travel-wallet demo, built on localhost before testnet deployment. All balances, accounts and activity are synthetic. The restricted Anthropic integration uses a local backend key. The T3 policy is registered on testnet; private-check and delegation integration remain pending.
 
 ## Local startup
 
@@ -65,4 +65,4 @@ Public implementation references: [contracts](packages/contracts/README.md), [wo
 
 ## Local T3 policy preparation
 
-The [Rust/WASI policy](contracts/t3-policy/README.md) builds locally with fixed synthetic predicates, owner-only mutations and bounded delegated checks. `pnpm test:policy` verifies its native logic; `pnpm build:policy` emits its WASI component. The backend preflight uses pinned official T3 SDK `5.49.0`, required trust verification and a fixed testnet endpoint. Real authentication, registration, grants and revocation acceptance are still pending; adding keys alone never marks T3 connected.
+The [Rust/WASI policy](contracts/t3-policy/README.md) builds locally with fixed synthetic predicates, owner-only mutations and bounded delegated checks. `pnpm test:policy` verifies its native logic; `pnpm build:policy` emits its WASI component. The backend preflight uses pinned official T3 SDK `5.49.0`, required trust verification and a fixed testnet endpoint. Testnet authentication and policy registration/hash verification have passed. Map setup, private-check execution, grants and revocation acceptance remain pending; adding keys or registering a contract alone never marks the application’s T3 checks connected. `pnpm t3:register --confirm` is the explicit operator registration command; `--verify` reads the existing registry without deployment.

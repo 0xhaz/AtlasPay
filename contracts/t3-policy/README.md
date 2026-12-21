@@ -1,6 +1,6 @@
 # AtlasPay private readiness policy
 
-A locally built Rust/WASI component using the official Terminal 3 host ABI (`host:tenant@2.0.0`, `host:interfaces@2.4.0`). It has **not been registered or verified on T3 testnet**. The application continues to report private checks as unavailable.
+A locally built Rust/WASI component using the official Terminal 3 host ABI (`host:tenant@2.0.0`, `host:interfaces@2.4.0`). Version **0.1.0 is registered on T3 testnet**, with its registry digest verified against the compiled artifact. Private-check execution and delegation acceptance remain pending, so the application continues to report private checks as unavailable.
 
 The owner may `store` or `forget` their own synthetic record. An owner or an agent with an exact `check` grant can request only `travel-readiness` / `atlaspay-policy-1`. The component returns four fixed booleans and explicit `SYNTHETIC_SELF_ATTESTED` provenance, with a short evidence window. This is demonstration data, not issuer-verified identity, provider eligibility or payment authority. No private field values are returned.
 
@@ -29,6 +29,10 @@ wasm-tools component wit target/wasm32-wasip2/release/atlaspay_t3_policy.wasm
 
 Set backend-only `T3N_API_KEY` and `T3_ENV=testnet` in the ignored root `.env`. From the repository root, `pnpm t3:preflight` performs attested SDK authentication and saves actual returned identity metadata to ignored `.local/`; it does not register contracts or change grants. It can use T3 credits. Errors print fixed codes without credentials or raw provider data.
 
-After separate registration and map/grant setup, supply `T3_CONTRACT_ID` and `T3_CONTRACT_VERSION`. `pnpm t3:preflight --check` additionally checks the registered artifact against the local SHA-256 and invokes the fixed readiness check. Only the real successful call is integration evidence. Deny, revocation, cross-principal and delegated mutation acceptance remain required before enabling the application adapter.
+Registration uses `pnpm t3:register --confirm` after the local build. Install `wasm-tools` first (the command also finds the ignored local tools installation). The operator command validates the actual component, authenticates the owner, checks the existing registry, registers the fixed `0.1.0` version if absent, and verifies the returned name/version/hash. It saves the canonical name and version to ignored root `.env`, preserving unrelated credentials. The returned numeric ACL ID and receipt are retained in ignored `.local/`. A matching existing artifact is reused; a conflicting/newer version fails without automatic replacement or version bump. `pnpm t3:register --verify` performs read-only registry verification and never registers a missing contract.
+
+The reader also rejects older-version selection when a newer registry version is first, because the platform documents latest-version routing. Recheck deployment behavior before any future upgrade.
+
+After separate map/grant setup, the verified `T3_CONTRACT_ID` and `T3_CONTRACT_VERSION` are used by the preflight. `pnpm t3:preflight --check` additionally checks the registered artifact against the local SHA-256 and invokes the fixed readiness check. Only the real successful call is integration evidence. Deny, revocation, cross-principal and delegated mutation acceptance remain required before enabling the application adapter.
 
 The vendored WIT and generic envelope derive from [Terminal-3/agent-vault-starter](https://github.com/Terminal-3/agent-vault-starter), commit `1c133f9035ed92db793daef0ce464beb87608014`, under Apache 2.0. LICENSE and NOTICE are retained. See the [official quickstart](https://docs.terminal3.io/developers/adk/get-started/quickstart) and [contract walkthrough](https://docs.terminal3.io/developers/adk/get-started/walkthrough/write-contract).

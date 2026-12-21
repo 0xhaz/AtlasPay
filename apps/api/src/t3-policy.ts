@@ -101,16 +101,16 @@ export async function verifiedT3Reader(
     environment: 'testnet',
     baseUrl: connection.nodeUrl,
     t3n: connection.client,
+    tenantDid: connection.authenticatedDid,
   });
   const registry = await tenant.contracts.versions('atlaspay-policy');
+  const current = registry[0];
   if (
-    !registry.some(
-      (r) =>
-        r.name === contractId.data &&
-        r.version === version.data &&
-        r.status === 'active' &&
-        r.wasm_sha256 === artifactSha256,
-    )
+    !current ||
+    current.name !== contractId.data ||
+    current.version !== version.data ||
+    current.status !== 'active' ||
+    current.wasm_sha256.toLowerCase().replace(/^0x/, '') !== artifactSha256
   )
     throw new T3Failure('T3_REGISTERED_ARTIFACT_MISMATCH');
   // The public surface offers a single fixed check. No store, grant or execution method.
