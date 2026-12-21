@@ -1,5 +1,6 @@
 import { setTimeout as delay } from 'node:timers/promises';
 import { assistantStateSchema } from '../packages/contracts/assistant.ts';
+import { privacyStateSchema } from '../packages/contracts/privacy.ts';
 import { simulationDetailSchema } from '../packages/contracts/simulation.ts';
 import { randomUUID } from 'node:crypto';
 import { merchantQr, personalQr } from '../packages/fixtures/qr.ts';
@@ -41,6 +42,11 @@ try {
     !assistantState.continuity.some((fact) => fact.id === 'PRIVATE_UNAVAILABLE')
   )
     throw new Error('Owned assistant context failed');
+  const privacyResponse = await fetch(`${origin}/api/v1/privacy`, { headers: { Cookie: cookie } });
+  if (!privacyResponse.ok) throw new Error('Passive private readiness read failed');
+  const privacyState = privacyStateSchema.parse(await privacyResponse.json());
+  if (privacyState.sessionId !== session.id || privacyState.latest !== null)
+    throw new Error('Owned private readiness state failed');
   const dashboard = await fetch(`${origin}/api/v1/dashboard`, { headers: { Cookie: cookie } });
   if (!dashboard.ok || (await dashboard.json()).environment !== 'simulation')
     throw new Error('Owned dashboard failed');
@@ -161,5 +167,5 @@ try {
 }
 if (cleanupFailed) throw new Error('Smoke session cleanup failed');
 console.log(
-  'PASS: web → same-origin API → PostgreSQL → owned workspace → blocked personal QR → merchant review → atomic simulator start → durable worker → PayRescue with converted THB preserved. Assistant reads are passive; real T3 remains unconfigured. Live AI is verified separately with demo:ai:smoke.',
+  'PASS: web → same-origin API → PostgreSQL → owned workspace → passive private/assistant state → blocked personal QR → merchant review → atomic simulator start → durable worker → PayRescue with converted THB preserved. No model or T3 invocation was requested. Live AI is verified separately with demo:ai:smoke.',
 );

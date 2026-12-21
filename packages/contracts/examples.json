@@ -358,6 +358,40 @@
     "nonce": "example_only_not_a_capability",
     "confirmSimulation": true
   },
+  "PrivateCheckRequest": {
+    "generation": 1,
+    "key": "private_fixture",
+    "acknowledgeSynthetic": true
+  },
+  "PrivateCheck": {
+    "sessionId": "00000000-0000-4000-8000-000000000001",
+    "generation": 1,
+    "environment": "simulation",
+    "id": "private_fixture",
+    "status": "UNAVAILABLE",
+    "origin": "none",
+    "synthetic": true,
+    "createdAt": "2026-11-26T00:00:00.000Z",
+    "completedAt": "2026-11-26T00:00:00.000Z",
+    "checkedAt": null,
+    "expiresAt": null,
+    "errorCode": "T3_NOT_CONFIGURED",
+    "predicates": null,
+    "evidence": null
+  },
+  "PrivacyState": {
+    "sessionId": "00000000-0000-4000-8000-000000000001",
+    "generation": 1,
+    "environment": "simulation",
+    "provider": "not_configured",
+    "policyVersion": "atlaspay-policy-1",
+    "synthetic": true,
+    "latest": null,
+    "nextAvailableAt": null,
+    "sessionDailyLimit": 5,
+    "sharedDailyLimit": 12,
+    "serverTime": "2026-11-26T00:00:00.000Z"
+  },
   "Session": {
     "id": "00000000-0000-4000-8000-000000000001",
     "csrfToken": "0000000000000000000000000000000000000000000000000000000000000000",

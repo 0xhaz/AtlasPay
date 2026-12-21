@@ -7,12 +7,14 @@ import type { SimulationDetail } from '../../../packages/contracts/simulation.ts
 import { formatMoney } from '../../../packages/domain/money.ts';
 import { toDisplayMoney } from '../../../packages/domain/quantities.ts';
 import { simulationClient } from '../lib/simulation-client.ts';
+import { privacyClient } from '../lib/privacy-client.ts';
+import type { PrivateCheck } from '../../../packages/contracts/privacy.ts';
 import { Dialog } from './dialog';
 
 const outcomeLabels: Record<string, string> = {
   PAID: 'Simulated paid',
   BLOCKED_NO_DEBIT: 'Personal QR blocked',
-  DENIED_NO_DEBIT: 'Policy double denied',
+  DENIED_NO_DEBIT: 'Readiness denied',
   EXPIRED_REVIEW_REQUIRED: 'Review expired',
   STATUS_UNKNOWN: 'Outcome unknown',
   RECOVERY_REQUIRED: 'PayRescue open',
@@ -49,14 +51,24 @@ export function SimulationStatus({ detail }: { detail: SimulationDetail }) {
               ? 'Not checked'
               : run.policy === 'ALLOW_DOUBLE'
                 ? 'ALLOW · local test double'
-                : 'DENY · local test double'}
+                : run.policy === 'DENY_DOUBLE'
+                  ? 'DENY · local test double'
+                  : `${run.policy === 'ALLOW_T3' ? 'ALLOW' : 'DENY'} · saved T3 synthetic readiness`}
           </dd>
         </div>
         <div>
-          <dt>Real T3 / settlement</dt>
-          <dd>Unavailable</dd>
+          <dt>External settlement</dt>
+          <dd>Unavailable · simulator only</dd>
         </div>
       </dl>
+      {detail.privateCheck && (
+        <p className="qr-hint">
+          Saved {detail.privateCheck.origin === 't3_live' ? 'T3 testnet' : 'injected test-double'}{' '}
+          observation {detail.privateCheck.id}. Observed {detail.privateCheck.checkedAt}; expired at{' '}
+          {detail.privateCheck.expiresAt}. This historical synthetic readiness observation does not
+          prove current access or authorize spending.
+        </p>
+      )}
       {run.state === 'RUNNING' && (
         <div className="simulation-pending">
           <Clock3 size={20} />
@@ -165,8 +177,10 @@ export function SimulationStatus({ detail }: { detail: SimulationDetail }) {
           </p>
         ))}
         <p>
-          {run.fixtureVersion} · test_fixture evidence only. No external provider reference or
-          explorer link exists.
+          {run.fixtureVersion} · settlement evidence uses local fixtures.
+          {detail.privateCheck?.origin === 't3_live'
+            ? ' Separate saved T3 readiness evidence is attached above.'
+            : ' No live T3 readiness evidence is attached.'}
         </p>
       </details>
     </div>
@@ -247,12 +261,16 @@ export function SimulatorPanel({
     [error, setError] = useState(''),
     [started, setStarted] = useState<SimulationDetail | null>(null),
     [consent, setConsent] = useState(false);
+  const [savedCheck, setSavedCheck] = useState<PrivateCheck | null>(null),
+    [useSavedCheck, setUseSavedCheck] = useState(false);
   const request = useRef<AbortController | null>(null),
     pending = useRef<{ signature: string; key: string } | null>(null);
   useEffect(() => () => request.current?.abort(), []);
   async function start() {
     if (disabled || busy || !consent) return;
-    const signature = `${review.id}:${scenario}`;
+    const privateCheckRef = useSavedCheck ? savedCheck?.id : undefined;
+    if (useSavedCheck && !privateCheckRef) return;
+    const signature = `${review.id}:${scenario}:${privateCheckRef ?? 'fixture'}`;
     if (pending.current?.signature !== signature)
       pending.current = { signature, key: crypto.randomUUID() };
     request.current?.abort();
@@ -265,6 +283,7 @@ export function SimulatorPanel({
         reviewRef: review.id,
         scenarioId: scenario,
         key: pending.current.key,
+        ...(privateCheckRef ? { privateCheckRef } : {}),
       });
       if (controller.signal.aborted) return;
       setStarted(result);
@@ -280,6 +299,35 @@ export function SimulatorPanel({
       if (!controller.signal.aborted) setBusy(false);
     }
   }
+  async function readPrivateCheck() {
+    request.current?.abort();
+    const controller = new AbortController();
+    request.current = controller;
+    setBusy(true);
+    setError('');
+    try {
+      const saved = await privacyClient.load(workspace, controller.signal);
+      if (controller.signal.aborted) return;
+      const result = saved.latest;
+      if (
+        !result ||
+        !['ALLOW', 'DENY'].includes(result.status) ||
+        !result.expiresAt ||
+        Date.parse(result.expiresAt) <= Date.now()
+      )
+        throw new Error(
+          'No fresh saved readiness result. Explicitly run a check in Privacy Passport.',
+        );
+      setSavedCheck(result);
+      setUseSavedCheck(true);
+      setConsent(false);
+    } catch (failure) {
+      if (!controller.signal.aborted)
+        setError(failure instanceof Error ? failure.message : 'Private status unavailable.');
+    } finally {
+      if (!controller.signal.aborted) setBusy(false);
+    }
+  }
   if (!personal && !approved) return null;
   const current = detail ?? started;
   return (
@@ -287,8 +335,9 @@ export function SimulatorPanel({
       <span className="eyebrow">LOCAL SCENARIO CONTROLS</span>
       <h3 id="simulator-title">Follow the payment lifecycle.</h3>
       <p>
-        Run an isolated financial simulation with synthetic journal balances and labeled policy test
-        doubles. No real T3 check or payment provider is connected.
+        Run an isolated financial simulation with synthetic journal balances. Use a labeled policy
+        test double, or explicitly attach a fresh saved readiness observation. No payment provider
+        is connected.
       </p>
       {(error || readError) && (
         <div className="qr-warning" role="alert">
@@ -315,6 +364,7 @@ export function SimulatorPanel({
             onChange={(event) => {
               setScenario(event.target.value);
               setConsent(false);
+              setUseSavedCheck(false);
             }}
             disabled={disabled || busy || loading}
           >
@@ -333,6 +383,33 @@ export function SimulatorPanel({
               </option>
             ))}
           </select>
+          {!['S02', 'S04'].includes(scenario) && (
+            <div className="privacy-actions">
+              <button
+                className="button secondary"
+                disabled={disabled || busy || loading}
+                onClick={() => void readPrivateCheck()}
+              >
+                Read saved private readiness
+              </button>
+              {savedCheck && (
+                <label className="simulation-check">
+                  <input
+                    type="checkbox"
+                    checked={useSavedCheck}
+                    disabled={disabled || busy || loading}
+                    onChange={(event) => {
+                      setUseSavedCheck(event.target.checked);
+                      setConsent(false);
+                    }}
+                  />
+                  Attach saved {savedCheck.status} (
+                  {savedCheck.origin === 't3_live' ? 'T3 testnet' : 'test double'}), expires{' '}
+                  {new Date(savedCheck.expiresAt!).toLocaleTimeString()}.
+                </label>
+              )}
+            </div>
+          )}
           <p className="qr-hint">
             Events normally progress after 5 and 10 seconds while the worker runs. The expiry
             scenario deliberately tests review expiry before funding.
@@ -344,7 +421,8 @@ export function SimulatorPanel({
               onChange={(event) => setConsent(event.target.checked)}
               disabled={disabled || busy || loading}
             />
-            I want to run this local scenario using synthetic balances and a policy test double.
+            I want to run this local scenario using synthetic balances and{' '}
+            {useSavedCheck ? 'the saved synthetic readiness observation' : 'a policy test double'}.
           </label>
           <button
             className="button primary"

@@ -1,3 +1,4 @@
+import { latestPrivateCheck } from './private-service.ts';
 import { reviewSchema, type Review } from '../../../packages/contracts/review.ts';
 import {
   assistantFactSchema,
@@ -40,8 +41,8 @@ export async function assistantSnapshot(
     throw new DomainError('CONTEXT_REQUIRED');
   if (request.workflow === 'recovery-assistance' && !payment)
     throw new DomainError('CONTEXT_REQUIRED');
-  const intent = preferenceIntent(request.preferenceText),
-    expiresAt = new Date(Date.parse(now) + 60000).toISOString();
+  const intent = preferenceIntent(request.preferenceText);
+  let expiresAt = new Date(Date.parse(now) + 60000).toISOString();
   const facts: Record<string, AssistantFact> = {};
   function fact(
     id: string,
@@ -70,11 +71,29 @@ export async function assistantSnapshot(
     'UNKNOWN',
     'All financial amounts and payment outcomes are synthetic. No real funds moved.',
   );
-  fact(
-    'PRIVATE_UNAVAILABLE',
-    'UNKNOWN',
-    'T3 is not connected. No private eligibility, identity, delegation or revocation check has passed.',
-  );
+  const privateCheck = await latestPrivateCheck(context);
+  const privateFactRef = privateCheck ? 'PRIVATE_READINESS' : 'PRIVATE_UNAVAILABLE';
+  if (
+    privateCheck?.evidence &&
+    privateCheck.expiresAt &&
+    privateCheck.expiresAt > now &&
+    ['ALLOW', 'DENY'].includes(privateCheck.status)
+  ) {
+    expiresAt = privateCheck.expiresAt < expiresAt ? privateCheck.expiresAt : expiresAt;
+    fact(
+      privateFactRef,
+      privateCheck.status === 'ALLOW' ? 'READY' : 'ACTION_REQUIRED',
+      `${privateCheck.origin === 't3_live' ? 'T3 testnet' : 'An injected private-policy test double'} returned ${privateCheck.status} for the fixed synthetic readiness policy. This is self-attested demo data, not verified identity, merchant acceptance or spending authority.`,
+    );
+    facts[privateFactRef].evidence = privateCheck.evidence;
+  } else
+    fact(
+      privateFactRef,
+      'UNKNOWN',
+      privateCheck
+        ? 'No current private readiness verdict is available in this session. The last check expired or failed; explicitly run a new Privacy Passport check.'
+        : 'No private readiness check has passed in this browser session. Open Privacy Passport to review the synthetic testnet profile and explicitly request a check.',
+    );
   fact(
     'TRIP',
     workspace.trip ? 'READY' : 'ACTION_REQUIRED',
@@ -147,8 +166,20 @@ export async function assistantSnapshot(
     review,
     payment,
     quoteStatus: facts.QUOTES?.status ?? null,
+    privateCheck,
+    privateFactStatus: facts[privateFactRef].status,
   });
-  return { preferences, intent, facts, review, payment, fingerprint, expiresAt, createdAt: now };
+  return {
+    preferences,
+    intent,
+    facts,
+    review,
+    payment,
+    fingerprint,
+    expiresAt,
+    createdAt: now,
+    privateFactRef,
+  };
 }
 export type AssistantSnapshot = Awaited<ReturnType<typeof assistantSnapshot>>;
 export function workflowTools(workflow: AgentRequest['workflow'], proposal: boolean) {

@@ -1,3 +1,4 @@
+import { privateAdapter } from './private-adapter.ts';
 import { assistantConfig } from './assistant-config.ts';
 import { randomUUID, randomBytes } from 'node:crypto';
 import type { Pool, PoolClient } from 'pg';
@@ -294,6 +295,7 @@ export async function readDashboard(pool: Pool, scope: Scope): Promise<Dashboard
     dashboard.integrations.ai = assistantConfig().ANTHROPIC_API_KEY
       ? 'configured'
       : 'not_configured';
+    dashboard.integrations.t3 = privateAdapter() ? 'configured' : 'not_configured';
     dashboard.wallet = {
       assetId: wallet.assetId,
       available: toDisplayMoney(wallet.available),
@@ -378,6 +380,7 @@ export async function readWorkspace(context: Context) {
     integrations: {
       ...display.integrations,
       ai: assistantConfig().ANTHROPIC_API_KEY ? 'configured' : 'not_configured',
+      t3: privateAdapter() ? 'configured' : 'not_configured',
     },
   });
 }

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { privateCheckSchema } from './privacy.ts';
 import {
   scopeSchema,
   scenarioIdSchema,
@@ -22,6 +23,7 @@ export const simulationStartSchema = z
     key: ref,
     reviewRef: ref,
     scenarioId: scenarioIdSchema,
+    privateCheckRef: ref.optional(),
   })
   .strict();
 export const simulationOutcomeSchema = z.enum([
@@ -42,8 +44,9 @@ export const simulationRunSchema = z
     approvalRef: ref.nullable(),
     state: z.enum(['RUNNING', 'FINISHED']),
     outcome: simulationOutcomeSchema.nullable(),
-    policy: z.enum(['NOT_CHECKED', 'ALLOW_DOUBLE', 'DENY_DOUBLE']),
+    policy: z.enum(['NOT_CHECKED', 'ALLOW_DOUBLE', 'DENY_DOUBLE', 'ALLOW_T3', 'DENY_T3']),
     policyRef: ref.nullable(),
+    privateCheckRef: ref.nullable().default(null),
     createdAt: time,
     updatedAt: time,
     version: z.number().int().positive(),
@@ -99,10 +102,23 @@ export const simulationDetailSchema = z
     recovery: recoverySchema.nullable(),
     timeline: z.array(simulationTimelineSchema).max(20),
     receipt: simulationReceiptSchema.nullable(),
+    privateCheck: privateCheckSchema.nullable().default(null),
   })
   .strict()
   .superRefine((detail, ctx) => {
     const fail = (message: string) => ctx.addIssue({ code: 'custom', message });
+    if ((detail.privateCheck?.id ?? null) !== detail.run.privateCheckRef)
+      fail('Private check binding mismatch');
+    const privateCheck = detail.privateCheck;
+    if (
+      privateCheck &&
+      (!['ALLOW', 'DENY'].includes(privateCheck.status) ||
+        detail.run.policy !==
+          `${privateCheck.status}_${privateCheck.origin === 't3_live' ? 'T3' : 'DOUBLE'}`)
+    )
+      fail('Private policy outcome or provenance mismatch');
+    if (detail.run.policy.endsWith('_T3') && privateCheck?.origin !== 't3_live')
+      fail('T3 policy requires actual saved provider evidence');
     if ((detail.run.state === 'RUNNING') !== (detail.run.outcome === null))
       fail('Run outcome/state mismatch');
     if (
@@ -170,6 +186,7 @@ export const simulationDetailSchema = z
       ...(detail.recovery ? [detail.recovery] : []),
       ...detail.timeline,
       ...(detail.receipt ? [detail.receipt] : []),
+      ...(detail.privateCheck ? [detail.privateCheck] : []),
     ];
     if (
       children.some(

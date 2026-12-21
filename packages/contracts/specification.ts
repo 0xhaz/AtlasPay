@@ -1,3 +1,4 @@
+import { privateCheckRequestSchema, privateCheckSchema, privacyStateSchema } from './privacy.ts';
 import { z } from 'zod';
 import * as core from './core.ts';
 import { dashboardSchema } from './index.ts';
@@ -23,6 +24,9 @@ import {
 import { workspaceSchema } from './workspace.ts';
 
 export const contractCatalog = {
+  PrivateCheckRequest: privateCheckRequestSchema,
+  PrivateCheck: privateCheckSchema,
+  PrivacyState: privacyStateSchema,
   AgentStart: agentStartSchema,
   AssistantState: assistantStateSchema,
   AssistantRun: assistantRunSchema,

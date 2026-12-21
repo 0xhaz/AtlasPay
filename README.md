@@ -1,6 +1,6 @@
 # AtlasPay
 
-A responsive travel-wallet demo, built on localhost before testnet deployment. All balances, accounts and activity are synthetic. The restricted Anthropic integration uses a local backend key. The T3 policy is registered on testnet; private-check and delegation integration remain pending.
+A responsive travel-wallet demo, built on localhost before hosting. All balances, accounts and activity are synthetic. The restricted Anthropic integration uses a local backend key. A T3 testnet policy, private map and separate check-only agent are provisioned; full live acceptance remains pending, so application private checks are disabled by default.
 
 ## Local startup
 
@@ -33,17 +33,18 @@ pnpm demo:smoke
 pnpm demo:rehearse
 ```
 
-Stop the development worker before running integration tests: the tests control their own worker processes and share the local database queue. AI tests use explicitly labeled doubles and mocked HTTP; they do not make provider calls.
+Use an isolated local database for integration tests, or stop the development worker first: the tests control their own worker processes and queue. AI and private-policy tests use explicitly labeled doubles and mocked HTTP; they do not make provider calls.
 
 ## Demo workflows
 
 - **Funding sources** (`/#funding`): categorized synthetic balances, pending funds and recovery amounts, kept separate by asset.
 - **Scan & pay** (`/#scan`): QR assessment, illustrative routes and explicit simulation review. Only the fictional merchant sample has demo eligibility; personal-transfer and unsupported QR codes are blocked.
-- **Local scenarios**: after review, explicitly start a scenario using labeled policy doubles. The worker persists payment progress and preserves converted THB under recovery after merchant failure.
+- **Privacy Passport** (`/#permissions`): explicitly request a synthetic readiness check when enabled by the operator. Reads are passive; provider errors remain unavailable, and saved results expire after one minute.
+- **Local scenarios**: after review, explicitly start a scenario using labeled policy doubles, or attach a fresh saved private readiness result. The worker persists payment progress and preserves converted THB under recovery after merchant failure. A readiness observation never grants payment authority.
 - **Activity** (`/#activity`): saved simulator status, simulated receipts and PayRescue timelines, separate from preview history.
 - **Travel assistant** (`/#agent`): three guided workflows, service-grounded reports, continuity findings and owner-reviewed guidance preferences.
 
-No real money moves. Ordinary financial execution and real T3 checks remain unavailable. Readiness, payment assistance, recovery and an owner-applied preference have passed separate live Claude checks. Browser/device acceptance and real T3 remain pending.
+No real money moves. Readiness, payment assistance, recovery and an owner-applied preference have passed separate live Claude checks. Browser/device acceptance and final T3 live acceptance remain pending. Provider doubles never count as live evidence.
 
 ## Optional AI setup
 
@@ -65,4 +66,10 @@ Public implementation references: [contracts](packages/contracts/README.md), [wo
 
 ## Local T3 policy preparation
 
-The [Rust/WASI policy](contracts/t3-policy/README.md) builds locally with fixed synthetic predicates, owner-only mutations and bounded delegated checks. `pnpm test:policy` verifies its native logic; `pnpm build:policy` emits its WASI component. The backend preflight uses pinned official T3 SDK `5.49.0`, required trust verification and a fixed testnet endpoint. Testnet authentication and policy registration/hash verification have passed. Map setup, private-check execution, grants and revocation acceptance remain pending; adding keys or registering a contract alone never marks the application’s T3 checks connected. `pnpm t3:register --confirm` is the explicit operator registration command; `--verify` reads the existing registry without deployment.
+The [Rust/WASI policy](contracts/t3-policy/README.md) builds locally with fixed synthetic predicates, owner-only mutations and bounded delegated checks. `pnpm test:policy` verifies its native logic; `pnpm build:policy` emits its WASI component. Operator setup uses official SDK `5.49.0` with verified trust and a fixed testnet endpoint. `pnpm t3:register --confirm` registers the policy; `--verify` reads the existing registry without deployment.
+
+Owner storage, one separate-agent ALLOW, a semantic DENY and a revoked-access denial have been observed on testnet. Agent test credits are currently insufficient to finish restored-access and transport acceptance. Keep `T3_PRIVATE_CHECKS_ENABLED=false` until those checks pass. The backend app adapter requires the official SDK's attested TLS transport, fails closed without verification, and never sends the operator's owner key.
+
+After operator acceptance, set the backend-only `T3_OWNER_DID`, `T3_AGENT_DID`, `T3_AGENT_API_KEY`, canonical `T3_CONTRACT_ID` and version, then enable `T3_PRIVATE_CHECKS_ENABLED=true`. The separate agent must have only `check` delegation for the fixed policy, subject and version. Preserve existing owner grants during setup. The browser cannot select a subject, endpoint, function or grant. Each explicit start consumes a persistent budget: 5 per session/day, 12 shared per UTC day, and at least 61 seconds between shared starts. Failed and cancelled starts count; reset does not replenish a session budget. There are no automatic paid retries.
+
+The assistant reads only saved boolean results. Revocation prevents new dependent checks; a saved result remains a dated synthetic observation. Simulator settlement, timeline and recovery evidence remain fixtures even when a saved T3 result is attached. This self-attested policy is not verified KYC, identity, merchant acceptance or spending authority.

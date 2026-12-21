@@ -29,6 +29,8 @@ import {
   type Context,
 } from './financial-store.ts';
 import { reviewTime } from './review-store.ts';
+import { latestPrivateCheck } from './private-service.ts';
+import { privateCheckSchema } from '../../../packages/contracts/privacy.ts';
 export const simulationId = (prefix: string) => `${prefix}_${randomUUID()}`;
 export const scoped = (scope: Scope) => [scope.sessionId, scope.generation];
 export const simulatorEvidence = (reference: string, time: string) => ({
@@ -94,6 +96,12 @@ export async function readSimulation(context: Context, id: string) {
   if (!result.rowCount) throw new DomainError('SIMULATION_NOT_FOUND');
   const run = simulationRunSchema.parse(result.rows[0].payload),
     review = reviewSchema.parse(result.rows[0].snapshot);
+  const privateRow = run.privateCheckRef
+    ? await client.query(
+        'SELECT payload FROM private_check_runs WHERE session_id=$1 AND generation=$2 AND id=$3',
+        [...scoped(scope), run.privateCheckRef],
+      )
+    : null;
   const approval = result.rows[0].approval ? approvalSchema.parse(result.rows[0].approval) : null;
   const quote = approval ? (review.quotes.find((q) => q.id === approval.quoteRef) ?? null) : null;
   const attempts = await client.query(
@@ -120,6 +128,7 @@ export async function readSimulation(context: Context, id: string) {
   return simulationDetailSchema.parse({
     ...scope,
     run,
+    privateCheck: privateRow?.rows[0]?.payload ?? null,
     assessment: review.assessment,
     quote,
     approval,
@@ -269,13 +278,38 @@ export async function startSimulation(context: Context, input: unknown) {
       [...scoped(scope), body.scenarioId],
     );
     const definition = scenarioDefinitionSchema.parse(definitionResult.rows[0]?.definition);
-    const policy = body.scenarioId === 'S02' || expired ? 'NOT_CHECKED' : definition.policyFixture;
+    let privateCheck = null;
+    if (body.privateCheckRef) {
+      if (body.scenarioId === 'S02' || expired)
+        throw new DomainError('PRIVATE_CHECK_NOT_APPLICABLE');
+      const latest = await latestPrivateCheck(context);
+      if (
+        !latest ||
+        latest.id !== body.privateCheckRef ||
+        !['ALLOW', 'DENY'].includes(latest.status) ||
+        !latest.expiresAt ||
+        Date.parse(latest.expiresAt) <= Date.now() ||
+        !latest.checkedAt ||
+        Date.parse(latest.checkedAt) > Date.now()
+      )
+        throw new DomainError('PRIVATE_CHECK_STALE_OR_UNAVAILABLE');
+      privateCheck = privateCheckSchema.parse(latest);
+      if (body.scenarioId === 'S03' && privateCheck.status !== 'DENY')
+        throw new DomainError('SCENARIO_MISMATCH');
+    }
+    const policy =
+      body.scenarioId === 'S02' || expired
+        ? 'NOT_CHECKED'
+        : privateCheck
+          ? (`${privateCheck.status}_${privateCheck.origin === 't3_live' ? 'T3' : 'DOUBLE'}` as SimulationRun['policy'])
+          : definition.policyFixture;
+    const denied = policy === 'DENY_DOUBLE' || policy === 'DENY_T3';
     const outcome =
       body.scenarioId === 'S02'
         ? 'BLOCKED_NO_DEBIT'
         : expired
           ? 'EXPIRED_REVIEW_REQUIRED'
-          : policy === 'DENY_DOUBLE'
+          : denied
             ? 'DENIED_NO_DEBIT'
             : null;
     const policyRef = policy === 'NOT_CHECKED' ? null : simulationId('policy');
@@ -290,23 +324,26 @@ export async function startSimulation(context: Context, input: unknown) {
       outcome,
       policy,
       policyRef,
+      privateCheckRef: privateCheck?.id ?? null,
       createdAt: context.clock,
       updatedAt: context.clock,
       version: 1,
     });
     if (policyRef)
       await client.query(
-        "INSERT INTO policy_decisions(session_id,generation,id,origin,payload) VALUES($1,$2,$3,'simulation',$4)",
+        'INSERT INTO policy_decisions(session_id,generation,id,origin,payload) VALUES($1,$2,$3,$4,$5)',
         [
           ...scoped(scope),
           policyRef,
+          privateCheck?.origin === 't3_live' ? 't3_live' : 'simulation',
           {
             ...scope,
             id: policyRef,
             decision: policy,
             scope: 'ISOLATED_SIMULATOR_ONLY',
             reviewRef: review.id,
-            evidence: simulatorEvidence(policyRef, context.clock),
+            evidence: privateCheck?.evidence ?? simulatorEvidence(policyRef, context.clock),
+            privateCheckRef: privateCheck?.id ?? null,
           },
         ],
       );
@@ -322,7 +359,7 @@ export async function startSimulation(context: Context, input: unknown) {
       context,
       runId,
       'SCENARIO_STARTED',
-      `Local ${body.scenarioId} scenario selected. All observations are simulator fixtures; no live policy check or settlement.`,
+      `Local ${body.scenarioId} scenario selected. Settlement events use simulator fixtures.${privateCheck ? ' A saved synthetic readiness observation is attached; it does not authorize spending or prove current delegation.' : ' Policy uses a labeled local test double.'}`,
     );
     if (!approval || !quote || !review.intent) {
       await addTimeline(
@@ -339,7 +376,7 @@ export async function startSimulation(context: Context, input: unknown) {
       [...scoped(scope), approval.id, consumed],
     );
     const attemptId = simulationId('attempt'),
-      state = expired ? 'EXPIRED' : policy === 'DENY_DOUBLE' ? 'REJECTED' : 'FUNDING_PENDING';
+      state = expired ? 'EXPIRED' : denied ? 'REJECTED' : 'FUNDING_PENDING';
     const attempt = attemptSchema.parse({
       ...scope,
       id: attemptId,
@@ -378,10 +415,16 @@ export async function startSimulation(context: Context, input: unknown) {
       await addTimeline(
         context,
         runId,
-        expired ? 'QUOTE_EXPIRED' : 'POLICY_DENIED_DOUBLE',
+        expired
+          ? 'QUOTE_EXPIRED'
+          : privateCheck
+            ? 'SAVED_READINESS_DENIED'
+            : 'POLICY_DENIED_DOUBLE',
         expired
           ? 'Review expiry validation blocked funding. S04 explicitly evaluates the fixture at quote expiry. Fresh review is required.'
-          : 'A labeled policy DENY test double rejected this simulation. No T3 call and no funds reserved.',
+          : privateCheck
+            ? 'The attached saved synthetic readiness verdict was DENY. No funds reserved; no new provider call was made.'
+            : 'A labeled policy DENY test double rejected this simulation. No T3 call and no funds reserved.',
       );
       return readSimulation(context, runId);
     }

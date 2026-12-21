@@ -76,10 +76,12 @@ export function preparationFindings(workspace: Workspace) {
     {
       id: 'identity',
       title: 'Private readiness check',
-      status: 'Unavailable',
+      status: workspace.integrations.t3 === 'configured' ? 'Check available' : 'Unavailable',
       tone: 'amber',
       description:
-        'T3 is not connected. No private check has passed and no identity has been verified.',
+        workspace.integrations.t3 === 'configured'
+          ? 'T3 testnet is configured. Open Privacy Passport and explicitly run a check; identity remains unverified.'
+          : 'No private policy provider is configured. No identity has been verified.',
     },
     {
       id: 'merchant',

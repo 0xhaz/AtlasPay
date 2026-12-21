@@ -28,6 +28,16 @@ const expected = {
   S06: 'RECOVERY_REQUIRED',
 } as const;
 const receipts: object[] = [];
+await mkdir(new URL('../.local/', import.meta.url), { recursive: true });
+const progressFile = new URL('../.local/rehearsal-progress.json', import.meta.url);
+async function checkpoint(pendingPersona: object | null) {
+  await writeFile(
+    progressFile,
+    JSON.stringify({ updatedAt: new Date().toISOString(), pendingPersona, receipts }, null, 2) +
+      '\n',
+    { mode: 0o600 },
+  );
+}
 for (const scenarioId of Object.keys(expected) as (keyof typeof expected)[]) {
   const entry = await fetch(`${base}/v1/demo/sessions`, {
     method: 'POST',
@@ -63,7 +73,10 @@ for (const scenarioId of Object.keys(expected) as (keyof typeof expected)[]) {
     assert.equal(res.status, 200, `Write failed: ${path}`);
     return res.json();
   }
+  let scenarioFailure: unknown;
+  let cleanupFailure: Error | undefined;
   try {
+    await checkpoint({ sessionId: session.id, generation: session.generation, scenarioId });
     const before = await get('/v1/balances');
     const { review } = reviewResponseSchema.parse(
       await post('/v1/reviews', { qr: scenarioId === 'S02' ? personalQr : merchantQr }),
@@ -120,14 +133,36 @@ for (const scenarioId of Object.keys(expected) as (keyof typeof expected)[]) {
       savedStateRestored: true,
     });
     console.log(`${scenarioId}: ${saved.run.outcome}; persisted and replay-safe.`);
+  } catch (error) {
+    scenarioFailure = error;
   } finally {
-    const res = await fetch(`${base}/v1/demo/session`, {
-      method: 'DELETE',
-      headers: { Origin: origin, Cookie: cookie, 'X-CSRF-Token': session.csrfToken },
-      signal: AbortSignal.timeout(10000),
-    });
-    assert.ok(res.ok, 'Rehearsal-owned session cleanup failed');
+    // Cleanup alone may retry across a local watch restart. Financial starts and
+    // provider calls are never automatically replayed.
+    let cleaned = false;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const res = await fetch(`${base}/v1/demo/session`, {
+        method: 'DELETE',
+        headers: { Origin: origin, Cookie: cookie, 'X-CSRF-Token': session.csrfToken },
+        signal: AbortSignal.timeout(10000),
+      }).catch(() => null);
+      if (res?.ok) {
+        cleaned = true;
+        break;
+      }
+      if (res && res.status < 500) break;
+      await delay(500);
+    }
+    if (!cleaned)
+      cleanupFailure = new Error(
+        'Rehearsal-owned session cleanup failed; its ID is retained in .local/rehearsal-progress.json.',
+      );
+    else await checkpoint(null);
   }
+  if (scenarioFailure || cleanupFailure)
+    throw new AggregateError(
+      [scenarioFailure, cleanupFailure].filter(Boolean),
+      'Rehearsal did not complete cleanly',
+    );
 }
 await mkdir(new URL('../.local/', import.meta.url), { recursive: true });
 await writeFile(

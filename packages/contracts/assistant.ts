@@ -85,7 +85,7 @@ export const assistantRunSchema = z
     status: z.enum(['RUNNING', 'SUCCEEDED', 'UNAVAILABLE', 'FAILED', 'CANCELLED']),
     origin: z.enum(['none', 'anthropic_live', 'openai_live', 'test_double']),
     modelId: z.string().max(120).nullable(),
-    promptVersion: z.enum(['atlaspay-assistant-1', 'atlaspay-assistant-2']),
+    promptVersion: z.enum(['atlaspay-assistant-1', 'atlaspay-assistant-2', 'atlaspay-assistant-3']),
     createdAt: time,
     completedAt: time.nullable(),
     expiresAt: time,
@@ -161,7 +161,11 @@ export const assistantStateSchema = z
       .object({
         status: z.enum(['not_configured', 'configured', 'test_double']),
         modelId: z.string().max(120).nullable(),
-        promptVersion: z.enum(['atlaspay-assistant-1', 'atlaspay-assistant-2']),
+        promptVersion: z.enum([
+          'atlaspay-assistant-1',
+          'atlaspay-assistant-2',
+          'atlaspay-assistant-3',
+        ]),
         maxRounds: z.literal(4),
         maxTools: z.literal(8),
         deadlineSeconds: z.literal(45),

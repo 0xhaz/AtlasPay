@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { PrivacyPassport } from './privacy-passport';
 import {
   ArrowDownLeft,
   ArrowRight,
@@ -814,56 +815,11 @@ export function AtlasApp() {
           )}
 
           {view === 'permissions' && (
-            <div className="feature-grid">
-              <section className="content-card">
-                <div className="big-feature-icon">
-                  <ShieldCheck size={30} />
-                </div>
-                <Badge tone="amber">T3 NOT CONFIGURED</Badge>
-                <h2>
-                  Private by design.
-                  <br />
-                  Verified when connected.
-                </h2>
-                <p>
-                  Privacy Passport will let a narrowly authorized agent check approved facts about a
-                  synthetic profile without receiving the private record.
-                </p>
-                <div className="modal-callout">
-                  No identity has been verified, no T3 grant has been created and no private check
-                  has passed in this build.
-                </div>
-                <p className="muted">
-                  No passport, identity number or other real document is needed for this demo.
-                </p>
-              </section>
-              <section className="content-card">
-                <h2>Clear permission boundaries</h2>
-                {[
-                  [
-                    'Data access',
-                    'Future T3 grants will name the agent, purpose, functions and expiry.',
-                  ],
-                  [
-                    'Payment approval',
-                    'A private-data grant does not authorize spending. Every simulation will require your review.',
-                  ],
-                  [
-                    'Your control',
-                    'Revocation must block future dependent checks. It cannot undo a submitted instruction.',
-                  ],
-                ].map(([title, description]) => (
-                  <div className="permission-item" key={title}>
-                    <ShieldCheck size={20} />
-                    <div>
-                      <strong>{title}</strong>
-                      <p>{description}</p>
-                    </div>
-                  </div>
-                ))}
-                <Badge>Private checks unavailable</Badge>
-              </section>
-            </div>
+            <PrivacyPassport
+              key={generationKey}
+              workspace={workspace}
+              unavailable={Boolean(clientState.problem) || clientState.refreshing}
+            />
           )}
 
           {view === 'scan' && (

@@ -17,6 +17,8 @@ import { anthropicAdapter, type AgentModelAdapter } from './assistant-model.ts';
 import { assistantState, runAssistant } from './assistant-service.ts';
 import { applyPreference } from './assistant-preferences.ts';
 import { readConfig } from './config.ts';
+import { privateAdapter, type PrivateAdapter } from './private-adapter.ts';
+import { privacyState, runPrivateCheck } from './private-service.ts';
 import { startSimulation, readSimulations, readSimulation } from './simulation-store.ts';
 import { ZodError } from 'zod';
 import { assessQr, confirmReview, readLatestReview } from './review-store.ts';
@@ -28,6 +30,7 @@ export async function buildApp(
   pool: Pool,
   options: {
     logger?: boolean;
+    privateAdapter?: PrivateAdapter | null;
     modelAdapter?: AgentModelAdapter | null;
     assistantSettings?: ReturnType<typeof assistantConfig>;
   } = {},
@@ -36,6 +39,8 @@ export async function buildApp(
   const aiConfig = options.assistantSettings ?? assistantConfig();
   const modelAdapter =
     options.modelAdapter === undefined ? anthropicAdapter(aiConfig) : options.modelAdapter;
+  const privacyAdapter =
+    options.privateAdapter === undefined ? privateAdapter() : options.privateAdapter;
   const app = Fastify({
     logger:
       options.logger === false
@@ -69,7 +74,9 @@ export async function buildApp(
       const status =
         error.code === 'SESSION_REQUIRED'
           ? 401
-          : error.code === 'AGENT_DAILY_LIMIT'
+          : ['AGENT_DAILY_LIMIT', 'PRIVATE_DAILY_LIMIT', 'PRIVATE_CHECK_INTERVAL'].includes(
+                error.code,
+              )
             ? 429
             : error.code === 'SIMULATION_NOT_FOUND'
               ? 404
@@ -90,6 +97,8 @@ export async function buildApp(
                     'REVIEW_CHANGED',
                     'QUOTE_CHANGED',
                     'QUOTE_EXPIRED',
+                    'PRIVATE_CHECK_STALE_OR_UNAVAILABLE',
+                    'PRIVATE_CHECK_NOT_APPLICABLE',
                     'INSUFFICIENT_AVAILABLE_FUNDS',
                   ].includes(error.code)
                 ? 409
@@ -148,7 +157,7 @@ export async function buildApp(
       status: 'ready',
       database: 'connected',
       ai: modelAdapter ? 'configured' : 'not_configured',
-      t3: 'not_configured',
+      t3: privacyAdapter ? 'configured' : 'not_configured',
       financialEnvironment: 'simulation',
     };
   });
@@ -272,6 +281,40 @@ export async function buildApp(
       { sessionId: session.id, generation: session.generation, environment: 'simulation' },
       readWorkspace,
     );
+  });
+  app.get('/v1/privacy', async (request, reply) => {
+    const session = await ownedSession(request);
+    if (!session) return reply.code(401).send({ error: { code: 'SESSION_REQUIRED' } });
+    return withGeneration(
+      pool,
+      { sessionId: session.id, generation: session.generation, environment: 'simulation' },
+      (context) => privacyState(context, privacyAdapter),
+    );
+  });
+  app.post('/v1/privacy/check', async (request, reply) => {
+    const session = await ownedSession(request);
+    if (!session) return reply.code(401).send({ error: { code: 'SESSION_REQUIRED' } });
+    if (
+      !config.localOrigins.has(request.headers.origin ?? '') ||
+      request.headers['x-csrf-token'] !== session.csrf_token
+    )
+      return reply.code(403).send({ error: { code: 'CSRF_REJECTED' } });
+    const abort = new AbortController();
+    const close = () => {
+      if (!reply.raw.writableEnded) abort.abort();
+    };
+    reply.raw.once('close', close);
+    try {
+      return await runPrivateCheck(
+        pool,
+        { sessionId: session.id, generation: session.generation, environment: 'simulation' },
+        request.body,
+        privacyAdapter,
+        abort.signal,
+      );
+    } finally {
+      reply.raw.removeListener('close', close);
+    }
   });
   app.get('/v1/demo/scenarios', async (request, reply) => {
     const session = await ownedSession(request);

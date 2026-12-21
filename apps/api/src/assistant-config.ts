@@ -1,5 +1,5 @@
 import { z } from 'zod';
-export const assistantPromptVersion = 'atlaspay-assistant-2' as const;
+export const assistantPromptVersion = 'atlaspay-assistant-3' as const;
 export function assistantConfig(env: NodeJS.ProcessEnv = process.env) {
   return z
     .object({

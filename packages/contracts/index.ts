@@ -58,7 +58,7 @@ export const dashboardSchema = z.object({
   ),
   integrations: z.object({
     ai: z.enum(['not_configured', 'configured']),
-    t3: z.literal('not_configured'),
+    t3: z.enum(['not_configured', 'configured']),
     aurora: z.literal('future_only'),
   }),
 });

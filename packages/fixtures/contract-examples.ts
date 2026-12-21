@@ -9,6 +9,32 @@ const scope = {
 };
 const fixtures = createFinancialFixtures(scope);
 const examples = {
+  PrivateCheckRequest: { generation: 1, key: 'private_fixture', acknowledgeSynthetic: true },
+  PrivateCheck: {
+    ...scope,
+    id: 'private_fixture',
+    status: 'UNAVAILABLE',
+    origin: 'none',
+    synthetic: true,
+    createdAt: '2026-11-26T00:00:00.000Z',
+    completedAt: '2026-11-26T00:00:00.000Z',
+    checkedAt: null,
+    expiresAt: null,
+    errorCode: 'T3_NOT_CONFIGURED',
+    predicates: null,
+    evidence: null,
+  },
+  PrivacyState: {
+    ...scope,
+    provider: 'not_configured',
+    policyVersion: 'atlaspay-policy-1',
+    synthetic: true,
+    latest: null,
+    nextAvailableAt: null,
+    sessionDailyLimit: 5,
+    sharedDailyLimit: 12,
+    serverTime: '2026-11-26T00:00:00.000Z',
+  },
   Session: {
     id: scope.sessionId,
     csrfToken: '0'.repeat(64),

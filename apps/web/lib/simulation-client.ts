@@ -14,6 +14,10 @@ const messages: Record<string, string> = {
   INSUFFICIENT_AVAILABLE_FUNDS: 'Available funds changed. Assess and review again.',
   SCENARIO_MISMATCH: 'This scenario does not match the assessed QR.',
   CSRF_REJECTED: 'Your session changed. Refresh the workspace.',
+  PRIVATE_CHECK_STALE_OR_UNAVAILABLE:
+    'The saved private check is expired, replaced or unavailable. Explicitly run a fresh check in Privacy Passport.',
+  PRIVATE_CHECK_NOT_APPLICABLE:
+    'Personal QR and quote-expiry scenarios do not consume private readiness evidence.',
 };
 export function createSimulationClient(fetcher: typeof fetch = fetch) {
   async function request(workspace: Workspace, signal: AbortSignal, body?: object) {
@@ -81,7 +85,7 @@ export function createSimulationClient(fetcher: typeof fetch = fetch) {
     async start(
       workspace: Workspace,
       signal: AbortSignal,
-      input: { reviewRef: string; scenarioId: string; key: string },
+      input: { reviewRef: string; scenarioId: string; key: string; privateCheckRef?: string },
     ): Promise<SimulationDetail> {
       const response = await request(workspace, signal, input);
       if (!('run' in response)) throw new Error('Invalid simulation detail.');

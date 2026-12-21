@@ -2828,6 +2828,17 @@ tbody tr:last-child td {
   font-size: var(--text-base);
   cursor: pointer;
 }
+.privacy-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 16px 0;
+}
+.privacy-actions .button {
+  min-height: 44px;
+  max-width: 100%;
+  white-space: normal;
+}
 .file-input {
   position: absolute;
   width: 1px;
