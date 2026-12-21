@@ -1,0 +1,57 @@
+{
+  "name": "atlaspay",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@9.12.2",
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "scripts": {
+    "dev": "node --env-file-if-exists=.env scripts/dev.mjs",
+    "dev:web": "pnpm --filter @atlaspay/web dev",
+    "dev:api": "node --env-file-if-exists=.env --import tsx --watch apps/api/src/server.ts",
+    "doctor": "node scripts/doctor.mjs",
+    "db:up": "docker compose -f infra/compose.yaml up -d --wait",
+    "db:down": "docker compose -f infra/compose.yaml down",
+    "db:migrate": "node --env-file-if-exists=.env --import tsx scripts/migrate.ts",
+    "demo:seed": "node --env-file-if-exists=.env --import tsx scripts/seed.ts",
+    "demo:reset": "node --env-file-if-exists=.env --import tsx scripts/reset.ts",
+    "demo:advance": "node --env-file-if-exists=.env --import tsx scripts/advance-clock.ts",
+    "contracts:generate": "node --import tsx scripts/contracts.ts",
+    "check:contracts": "node --import tsx scripts/contracts.ts --check",
+    "demo:smoke": "node --import tsx scripts/smoke.mjs",
+    "lint": "eslint apps packages scripts tests",
+    "typecheck": "tsc --noEmit && pnpm --filter @atlaspay/web typecheck",
+    "build": "pnpm --filter @atlaspay/web build",
+    "test": "node --import tsx --test tests/*.test.ts",
+    "test:integration": "node --env-file-if-exists=.env --import tsx --test --test-concurrency=1 tests/integration/*.test.ts",
+    "dev:worker": "node --env-file-if-exists=.env --import tsx --watch apps/worker/src/main.ts",
+    "demo:worker:once": "node --env-file-if-exists=.env --import tsx apps/worker/src/main.ts --once",
+    "demo:ai:smoke": "node --env-file-if-exists=.env --import tsx scripts/ai-smoke.ts",
+    "demo:ai:workflows": "node --env-file-if-exists=.env --import tsx scripts/ai-workflows-smoke.ts",
+    "test:policy": "cargo test --locked --manifest-path contracts/t3-policy/Cargo.toml",
+    "build:policy": "cargo build --locked --manifest-path contracts/t3-policy/Cargo.toml --target wasm32-wasip2 --release",
+    "t3:preflight": "node --env-file-if-exists=.env --import tsx scripts/t3-preflight.ts",
+    "demo:rehearse": "node --env-file-if-exists=.env --import tsx scripts/rehearse.ts"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.23.0",
+    "@fastify/cookie": "11.1.5",
+    "@terminal3/t3n-sdk": "5.49.0",
+    "fastify": "5.12.8",
+    "pg": "8.23.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/node": "24.19.4",
+    "@types/pg": "8.23.1",
+    "eslint": "10.15.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "prettier": "3.10.1",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.74.0"
+  }
+}

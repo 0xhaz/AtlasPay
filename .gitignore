@@ -1,0 +1,28 @@
+node_modules/
+.pnpm-store/
+.next/
+dist/
+coverage/
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+.DS_Store
+*.log
+test-results/
+playwright-report/
+.local/
+
+# Internal planning, evidence, and agent instructions stay local.
+*.md
+!README.md
+!LICENSE.md
+!NOTICE.md
+!THIRD_PARTY_NOTICES.md
+/docs/
+/.agents/
+/.codex/
+/.aws/
+
+# Local Rust build output (source and Cargo.lock are retained).
+**/target/

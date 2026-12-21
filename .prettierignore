@@ -1,0 +1,11 @@
+banking-main/
+node_modules/
+.pnpm-store/
+.next/
+**/next-env.d.ts
+pnpm-lock.yaml
+architecture.md
+techstack.md
+workplan.md
+packages/contracts/openapi.json
+packages/contracts/examples.json

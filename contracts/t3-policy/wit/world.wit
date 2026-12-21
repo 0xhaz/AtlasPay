@@ -1,0 +1,20 @@
+// Host ABI vendored from the Apache-2.0 Terminal-3/agent-vault-starter,
+// backed by Trinity testnet-v1.0.12. Verify the deployed ABI before registration.
+package z:atlaspay-policy@0.1.0;
+
+world atlaspay-policy {
+  import host:tenant/tenant-context@2.0.0;
+  import host:interfaces/kv-store@2.4.0;
+  export contracts;
+}
+
+interface contracts {
+  record generic-input {
+    input: option<list<u8>>,
+    user-profile: option<list<u8>>,
+    context: option<list<u8>>,
+  }
+  store: func(req: generic-input) -> result<list<u8>, string>;
+  check: func(req: generic-input) -> result<list<u8>, string>;
+  forget: func(req: generic-input) -> result<list<u8>, string>;
+}

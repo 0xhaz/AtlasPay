@@ -1,0 +1,1243 @@
+{
+  "AgentStart": {
+    "generation": 1,
+    "key": "agent_example_request",
+    "workflow": "readiness",
+    "reviewRef": null,
+    "paymentRef": null,
+    "preferenceText": null
+  },
+  "AssistantRun": {
+    "sessionId": "00000000-0000-4000-8000-000000000001",
+    "generation": 1,
+    "environment": "simulation",
+    "id": "agent_example",
+    "workflow": "readiness",
+    "status": "UNAVAILABLE",
+    "origin": "none",
+    "modelId": null,
+    "promptVersion": "atlaspay-assistant-2",
+    "createdAt": "2026-11-26T00:00:00.000Z",
+    "completedAt": "2026-11-26T00:00:00.000Z",
+    "expiresAt": "2026-11-26T00:01:00.000Z",
+    "errorCode": "MODEL_NOT_CONFIGURED",
+    "report": null,
+    "facts": [],
+    "proposal": null,
+    "receipt": {
+      "responseIds": [],
+      "requestIds": [],
+      "observedModels": [],
+      "rounds": 0,
+      "toolCalls": 0,
+      "inputTokens": 0,
+      "outputTokens": 0
+    }
+  },
+  "AssistantState": {
+    "sessionId": "00000000-0000-4000-8000-000000000001",
+    "generation": 1,
+    "environment": "simulation",
+    "provider": {
+      "status": "not_configured",
+      "modelId": null,
+      "promptVersion": "atlaspay-assistant-2",
+      "maxRounds": 4,
+      "maxTools": 8,
+      "deadlineSeconds": 45,
+      "sessionDailyLimit": 20,
+      "globalDailyLimit": 100
+    },
+    "contexts": {
+      "reviewRef": null,
+      "paymentRef": null
+    },
+    "preferences": {
+      "sessionId": "00000000-0000-4000-8000-000000000001",
+      "generation": 1,
+      "environment": "simulation",
+      "version": 1,
+      "values": {
+        "routePriority": "LOWEST_COST",
+        "explanationStyle": "CONCISE"
+      },
+      "updatedAt": "2026-11-26T00:00:00.000Z"
+    },
+    "continuity": [],
+    "runs": [
+      {
+        "sessionId": "00000000-0000-4000-8000-000000000001",
+        "generation": 1,
+        "environment": "simulation",
+        "id": "agent_example",
+        "workflow": "readiness",
+        "status": "UNAVAILABLE",
+        "origin": "none",
+        "modelId": null,
+        "promptVersion": "atlaspay-assistant-2",
+        "createdAt": "2026-11-26T00:00:00.000Z",
+        "completedAt": "2026-11-26T00:00:00.000Z",
+        "expiresAt": "2026-11-26T00:01:00.000Z",
+        "errorCode": "MODEL_NOT_CONFIGURED",
+        "report": null,
+        "facts": [],
+        "proposal": null,
+        "receipt": {
+          "responseIds": [],
+          "requestIds": [],
+          "observedModels": [],
+          "rounds": 0,
+          "toolCalls": 0,
+          "inputTokens": 0,
+          "outputTokens": 0
+        }
+      }
+    ],
+    "serverTime": "2026-11-26T00:00:00.000Z"
+  },
+  "Preferences": {
+    "sessionId": "00000000-0000-4000-8000-000000000001",
+    "generation": 1,
+    "environment": "simulation",
+    "version": 1,
+    "values": {
+      "routePriority": "LOWEST_COST",
+      "explanationStyle": "CONCISE"
+    },
+    "updatedAt": "2026-11-26T00:00:00.000Z"
+  },
+  "PreferenceProposal": {
+    "sessionId": "00000000-0000-4000-8000-000000000001",
+    "generation": 1,
+    "environment": "simulation",
+    "id": "preference_example",
+    "runRef": "agent_example",
+    "baseVersion": 1,
+    "before": {
+      "routePriority": "LOWEST_COST",
+      "explanationStyle": "CONCISE"
+    },
+    "after": {
+      "routePriority": "MINIMUM_DISCLOSURE",
+      "explanationStyle": "CONCISE"
+    },
+    "createdAt": "2026-11-26T00:00:00.000Z",
+    "expiresAt": "2026-11-26T00:10:00.000Z",
+    "state": "PREPARED",
+    "appliedAt": null,
+    "authority": "GUIDANCE_ONLY"
+  },
+  "ApplyPreference": {
+    "generation": 1,
+    "key": "apply_example",
+    "proposalRef": "preference_example",
+    "expectedVersion": 1,
+    "confirm": true
+  },
+  "SimulationStart": {
+    "generation": 1,
+    "key": "start_example",
+    "reviewRef": "review_personal_example",
+    "scenarioId": "S02"
+  },
+  "SimulationDetail": {
+    "sessionId": "00000000-0000-4000-8000-000000000001",
+    "generation": 1,
+    "environment": "simulation",
+    "run": {
+      "sessionId": "00000000-0000-4000-8000-000000000001",
+      "generation": 1,
+      "environment": "simulation",
+      "id": "sim_example",
+      "scenarioId": "S02",
+      "fixtureVersion": "simulator-1",
+      "reviewRef": "review_personal_example",
+      "approvalRef": null,
+      "state": "FINISHED",
+      "outcome": "BLOCKED_NO_DEBIT",
+      "policy": "NOT_CHECKED",
+      "policyRef": null,
+      "createdAt": "2026-11-26T00:00:00.000Z",
+      "updatedAt": "2026-11-26T00:00:00.000Z",
+      "version": 1
+    },
+    "assessment": {
+      "sessionId": "00000000-0000-4000-8000-000000000001",
+      "generation": 1,
+      "environment": "simulation",
+      "id": "assessment_personal",
+      "qrDigest": "sha256:28fef773968216634990a6014a2ad70fed91802b3a67cf272e86a6d118b60ac5",
+      "parserVersion": "thai-bill-ascii-1",
+      "parserStatus": "UNSUPPORTED",
+      "scheme": "PROMPTPAY",
+      "accountType": "personal",
+      "merchantDisplayName": "Unsupported demo fixture",
+      "merchantAmount": null,
+      "eligibility": "INELIGIBLE",
+      "evidence": [
+        {
+          "id": "ev_fixture_merchant",
+          "kind": "test_fixture",
+          "origin": "simulation",
+          "reference": "fixture:merchant_demo_cafe",
+          "observedAt": "2026-11-26T00:00:00.000Z",
+          "expiresAt": "2026-11-26T00:01:00.000Z",
+          "fixtureVersion": "atlaspay-demo-2"
+        }
+      ],
+      "expiresAt": "2026-11-26T00:01:00.000Z"
+    },
+    "quote": null,
+    "approval": null,
+    "attempt": null,
+    "legs": [],
+    "recovery": null,
+    "timeline": [],
+    "receipt": null
+  },
+  "SimulationList": {
+    "sessionId": "00000000-0000-4000-8000-000000000001",
+    "generation": 1,
+    "environment": "simulation",
+    "simulations": [
+      {
+        "sessionId": "00000000-0000-4000-8000-000000000001",
+        "generation": 1,
+        "environment": "simulation",
+        "run": {
+          "sessionId": "00000000-0000-4000-8000-000000000001",
+          "generation": 1,
+          "environment": "simulation",
+          "id": "sim_example",
+          "scenarioId": "S02",
+          "fixtureVersion": "simulator-1",
+          "reviewRef": "review_personal_example",
+          "approvalRef": null,
+          "state": "FINISHED",
+          "outcome": "BLOCKED_NO_DEBIT",
+          "policy": "NOT_CHECKED",
+          "policyRef": null,
+          "createdAt": "2026-11-26T00:00:00.000Z",
+          "updatedAt": "2026-11-26T00:00:00.000Z",
+          "version": 1
+        },
+        "assessment": {
+          "sessionId": "00000000-0000-4000-8000-000000000001",
+          "generation": 1,
+          "environment": "simulation",
+          "id": "assessment_personal",
+          "qrDigest": "sha256:28fef773968216634990a6014a2ad70fed91802b3a67cf272e86a6d118b60ac5",
+          "parserVersion": "thai-bill-ascii-1",
+          "parserStatus": "UNSUPPORTED",
+          "scheme": "PROMPTPAY",
+          "accountType": "personal",
+          "merchantDisplayName": "Unsupported demo fixture",
+          "merchantAmount": null,
+          "eligibility": "INELIGIBLE",
+          "evidence": [
+            {
+              "id": "ev_fixture_merchant",
+              "kind": "test_fixture",
+              "origin": "simulation",
+              "reference": "fixture:merchant_demo_cafe",
+              "observedAt": "2026-11-26T00:00:00.000Z",
+              "expiresAt": "2026-11-26T00:01:00.000Z",
+              "fixtureVersion": "atlaspay-demo-2"
+            }
+          ],
+          "expiresAt": "2026-11-26T00:01:00.000Z"
+        },
+        "quote": null,
+        "approval": null,
+        "attempt": null,
+        "legs": [],
+        "recovery": null,
+        "timeline": [],
+        "receipt": null
+      }
+    ]
+  },
+  "Review": {
+    "sessionId": "00000000-0000-4000-8000-000000000001",
+    "generation": 1,
+    "environment": "simulation",
+    "id": "review_example",
+    "fixtureVersion": "qr-review-1",
+    "assessment": {
+      "sessionId": "00000000-0000-4000-8000-000000000001",
+      "generation": 1,
+      "environment": "simulation",
+      "id": "assessment_malformed",
+      "qrDigest": "sha256:45f941a8830872859077f1b3db0fb0346c6a34397fbcddc253e73200ba579fe9",
+      "parserVersion": "thai-bill-ascii-1",
+      "parserStatus": "INVALID",
+      "scheme": "UNKNOWN",
+      "accountType": "unknown",
+      "merchantDisplayName": "Unsupported demo fixture",
+      "merchantAmount": null,
+      "eligibility": "UNKNOWN",
+      "evidence": [
+        {
+          "id": "ev_fixture_merchant",
+          "kind": "test_fixture",
+          "origin": "simulation",
+          "reference": "fixture:merchant_demo_cafe",
+          "observedAt": "2026-11-26T00:00:00.000Z",
+          "expiresAt": "2026-11-26T00:01:00.000Z",
+          "fixtureVersion": "atlaspay-demo-2"
+        }
+      ],
+      "expiresAt": "2026-11-26T00:01:00.000Z"
+    },
+    "reason": "FORMAT_OR_CHECKSUM",
+    "intent": null,
+    "quotes": [],
+    "nonce": "example_only_not_a_capability",
+    "createdAt": "2026-11-26T00:00:00.000Z",
+    "expiresAt": "2026-11-26T00:01:00.000Z",
+    "policy": "NOT_CHECKED",
+    "execution": "UNAVAILABLE"
+  },
+  "ReviewResponse": {
+    "review": {
+      "sessionId": "00000000-0000-4000-8000-000000000001",
+      "generation": 1,
+      "environment": "simulation",
+      "id": "review_example",
+      "fixtureVersion": "qr-review-1",
+      "assessment": {
+        "sessionId": "00000000-0000-4000-8000-000000000001",
+        "generation": 1,
+        "environment": "simulation",
+        "id": "assessment_malformed",
+        "qrDigest": "sha256:45f941a8830872859077f1b3db0fb0346c6a34397fbcddc253e73200ba579fe9",
+        "parserVersion": "thai-bill-ascii-1",
+        "parserStatus": "INVALID",
+        "scheme": "UNKNOWN",
+        "accountType": "unknown",
+        "merchantDisplayName": "Unsupported demo fixture",
+        "merchantAmount": null,
+        "eligibility": "UNKNOWN",
+        "evidence": [
+          {
+            "id": "ev_fixture_merchant",
+            "kind": "test_fixture",
+            "origin": "simulation",
+            "reference": "fixture:merchant_demo_cafe",
+            "observedAt": "2026-11-26T00:00:00.000Z",
+            "expiresAt": "2026-11-26T00:01:00.000Z",
+            "fixtureVersion": "atlaspay-demo-2"
+          }
+        ],
+        "expiresAt": "2026-11-26T00:01:00.000Z"
+      },
+      "reason": "FORMAT_OR_CHECKSUM",
+      "intent": null,
+      "quotes": [],
+      "nonce": "example_only_not_a_capability",
+      "createdAt": "2026-11-26T00:00:00.000Z",
+      "expiresAt": "2026-11-26T00:01:00.000Z",
+      "policy": "NOT_CHECKED",
+      "execution": "UNAVAILABLE"
+    },
+    "approval": null,
+    "serverTime": "2026-11-26T00:00:00.000Z"
+  },
+  "AssessRequest": {
+    "generation": 1,
+    "key": "example_request",
+    "qr": "invalid_fixture_text"
+  },
+  "ConfirmRequest": {
+    "generation": 1,
+    "key": "example_confirm",
+    "reviewRef": "review_example",
+    "intentVersion": 1,
+    "quoteRef": "quote_fixture_a",
+    "routeDigest": "sha256:b8b44bea78ad96eb6628e9fb0f497ec0301a380ebf3a08538792a77a7a344abc",
+    "nonce": "example_only_not_a_capability",
+    "confirmSimulation": true
+  },
+  "Session": {
+    "id": "00000000-0000-4000-8000-000000000001",
+    "csrfToken": "0000000000000000000000000000000000000000000000000000000000000000",
+    "expiresAt": "2026-11-26T01:00:00.000Z",
+    "generation": 1
+  },
+  "Scope": {
+    "sessionId": "00000000-0000-4000-8000-000000000001",
+    "generation": 1,
+    "environment": "simulation"
+  },
+  "FiatMoney": {
+    "currency": "THB",
+    "minor": "150000",
+    "exponent": 2
+  },
+  "TokenMoney": {
+    "assetId": "fixture:usdc",
+    "atomic": "45000000",
+    "decimals": 6
+  },
+  "Quantity": {
+    "assetId": "fixture:usdc",
+    "atomic": "45000000",
+    "decimals": 6
+  },
+  "Evidence": {
+    "id": "ev_fixture_merchant",
+    "kind": "test_fixture",
+    "origin": "simulation",
+    "reference": "fixture:merchant_demo_cafe",
+    "observedAt": "2026-11-26T00:00:00.000Z",
+    "expiresAt": "2026-11-26T00:01:00.000Z",
+    "fixtureVersion": "atlaspay-demo-2"
+  },
+  "Trip": {
+    "sessionId": "00000000-0000-4000-8000-000000000001",
+    "generation": 1,
+    "environment": "simulation",
+    "id": "trip_bangkok",
+    "personaRef": "traveler_demo_01",
+    "destination": "TH",
+    "city": "Bangkok",
+    "durationDays": 7,
+    "startsAt": "2026-11-26T00:00:00.000Z",
+    "budget": {
+      "currency": "THB",
+      "minor": "2000000",
+      "exponent": 2
+    },
+    "preferencesVersion": 1,
+    "fixtureVersion": "atlaspay-demo-2"
+  },
+  "FundingAccount": {
+    "sessionId": "00000000-0000-4000-8000-000000000001",
+    "generation": 1,
+    "environment": "simulation",
+    "id": "source_wallet",
+    "type": "wallet",
+    "assetId": "fixture:usdc",
+    "name": "Travel wallet",
+    "maskedRef": "Fixture · 0042",
+    "fixtureVersion": "atlaspay-demo-2"
+  },
+  "Balance": {
+    "sessionId": "00000000-0000-4000-8000-000000000001",
+    "generation": 1,
+    "environment": "simulation",
+    "accountRef": "source_wallet",
+    "assetId": "fixture:usdc",
+    "confirmed": {
+      "assetId": "fixture:usdc",
+      "atomic": "450000000",
+      "decimals": 6
+    },
+    "available": {
+      "assetId": "fixture:usdc",
+      "atomic": "426000000",
+      "decimals": 6
+    },
+    "reserved": {
+      "assetId": "fixture:usdc",
+      "atomic": "24000000",
+      "decimals": 6
+    },
+    "pending": {
+      "assetId": "fixture:usdc",
+      "atomic": "0",
+      "decimals": 6
+    },
+    "underRecovery": {
+      "assetId": "fixture:usdc",
+      "atomic": "0",
+      "decimals": 6
+    },
+    "observedAt": "2026-11-26T00:00:00.000Z",
+    "fixtureVersion": "atlaspay-demo-2"
+  },
+  "MerchantAssessment": {
+    "sessionId": "00000000-0000-4000-8000-000000000001",
+    "generation": 1,
+    "environment": "simulation",
+    "id": "assessment_merchant",
+    "qrDigest": "sha256:da7a9659366927424b50352cd4003a9524e6cfefe46810b8ae05183610392005",
+    "parserVersion": "not_implemented",
+    "parserStatus": "NOT_VALIDATED",
+    "scheme": "PROMPTPAY",
+    "accountType": "merchant",
+    "merchantDisplayName": "Demo Café",
+    "merchantAmount": {
+      "currency": "THB",
+      "minor": "150000",
+      "exponent": 2
+    },
+    "eligibility": "ELIGIBLE",
+    "evidence": [
+      {
+        "id": "ev_fixture_merchant",
+        "kind": "test_fixture",
+        "origin": "simulation",
+        "reference": "fixture:merchant_demo_cafe",
+        "observedAt": "2026-11-26T00:00:00.000Z",
+        "expiresAt": "2026-11-26T00:01:00.000Z",
+        "fixtureVersion": "atlaspay-demo-2"
+      }
+    ],
+    "expiresAt": "2026-11-26T00:01:00.000Z"
+  },
+  "PaymentIntent": {
+    "sessionId": "00000000-0000-4000-8000-000000000001",
+    "generation": 1,
+    "environment": "simulation",
+    "id": "intent_fixture_cafe",
+    "assessmentRef": "assessment_merchant",
+    "merchantAmount": {
+      "currency": "THB",
+      "minor": "150000",
+      "exponent": 2
+    },
+    "version": 1,
+    "state": "QUOTED",
+    "createdAt": "2026-11-26T00:00:00.000Z"
+  },
+  "RouteQuote": {
+    "sessionId": "00000000-0000-4000-8000-000000000001",
+    "generation": 1,
+    "environment": "simulation",
+    "id": "quote_fixture_a",
+    "intentRef": "intent_fixture_cafe",
+    "assessmentRef": "assessment_merchant",
+    "sourceAccountRef": "source_wallet",
+    "merchantAmount": {
+      "currency": "THB",
+      "minor": "150000",
+      "exponent": 2
+    },
+    "sourcePrincipal": {
+      "assetId": "fixture:usdc",
+      "atomic": "44750000",
+      "decimals": 6
+    },
+    "totalSourceDebit": {
+      "assetId": "fixture:usdc",
+      "atomic": "45000000",
+      "decimals": 6
+    },
+    "fees": [
+      {
+        "name": "Illustrative service fee",
+        "amount": {
+          "assetId": "fixture:usdc",
+          "atomic": "250000",
+          "decimals": 6
+        },
+        "includedInTotal": true
+      }
+    ],
+    "feeCompleteness": "COMPLETE",
+    "additionalCharges": [],
+    "pricingStatus": "ILLUSTRATIVE",
+    "executable": false,
+    "createdAt": "2026-11-26T00:00:00.000Z",
+    "expiresAt": "2026-11-26T00:01:00.000Z",
+    "evidence": [
+      {
+        "id": "ev_fixture_merchant",
+        "kind": "test_fixture",
+        "origin": "simulation",
+        "reference": "fixture:merchant_demo_cafe",
+        "observedAt": "2026-11-26T00:00:00.000Z",
+        "expiresAt": "2026-11-26T00:01:00.000Z",
+        "fixtureVersion": "atlaspay-demo-2"
+      }
+    ],
+    "limitations": [
+      "NO_LIVE_QR_SETTLEMENT",
+      "ILLUSTRATIVE_PRICE",
+      "PARSER_NOT_IMPLEMENTED"
+    ],
+    "routeDigest": "sha256:b8b44bea78ad96eb6628e9fb0f497ec0301a380ebf3a08538792a77a7a344abc"
+  },
+  "SimulationApproval": {
+    "sessionId": "00000000-0000-4000-8000-000000000001",
+    "generation": 1,
+    "environment": "simulation",
+    "id": "approval_example",
+    "intentRef": "intent_fixture_cafe",
+    "intentVersion": 1,
+    "quoteRef": "quote_fixture_a",
+    "routeDigest": "sha256:b8b44bea78ad96eb6628e9fb0f497ec0301a380ebf3a08538792a77a7a344abc",
+    "nonce": "example_only_not_a_capability",
+    "expiresAt": "2026-11-26T00:01:00.000Z",
+    "confirmedAt": "2026-11-26T00:00:00.000Z",
+    "authority": "SIMULATION_ONLY",
+    "consumedAt": null
+  },
+  "PaymentAttempt": {
+    "sessionId": "00000000-0000-4000-8000-000000000001",
+    "generation": 1,
+    "environment": "simulation",
+    "id": "attempt_example",
+    "intentRef": "intent_fixture_cafe",
+    "approvalRef": "approval_example",
+    "scenarioRunRef": "run_fixture_S06",
+    "state": "RECOVERY_REQUIRED",
+    "version": 1,
+    "createdAt": "2026-11-26T00:00:00.000Z",
+    "evidence": [
+      {
+        "id": "ev_fixture_merchant",
+        "kind": "test_fixture",
+        "origin": "simulation",
+        "reference": "fixture:merchant_demo_cafe",
+        "observedAt": "2026-11-26T00:00:00.000Z",
+        "expiresAt": "2026-11-26T00:01:00.000Z",
+        "fixtureVersion": "atlaspay-demo-2"
+      }
+    ]
+  },
+  "RecoveryCase": {
+    "sessionId": "00000000-0000-4000-8000-000000000001",
+    "generation": 1,
+    "environment": "simulation",
+    "id": "recovery_example",
+    "intentRef": "intent_fixture_cafe",
+    "attemptRef": "attempt_example",
+    "state": "OPEN",
+    "fundsLocation": "CONVERTED_HELD",
+    "amount": {
+      "currency": "THB",
+      "minor": "150000",
+      "exponent": 2
+    },
+    "responsibleParty": "ATLASPAY_SIMULATOR",
+    "nextAction": "Example only: inspect the original simulated merchant leg.",
+    "evidence": [
+      {
+        "id": "ev_fixture_merchant",
+        "kind": "test_fixture",
+        "origin": "simulation",
+        "reference": "fixture:merchant_demo_cafe",
+        "observedAt": "2026-11-26T00:00:00.000Z",
+        "expiresAt": "2026-11-26T00:01:00.000Z",
+        "fixtureVersion": "atlaspay-demo-2"
+      }
+    ]
+  },
+  "AgentReport": {
+    "sessionId": "00000000-0000-4000-8000-000000000001",
+    "generation": 1,
+    "environment": "simulation",
+    "runId": "run_example",
+    "workflow": "readiness",
+    "generatedAt": "2026-11-26T00:00:00.000Z",
+    "modelId": "fixture:model",
+    "promptVersion": "example-v1",
+    "findings": [],
+    "proposedActions": [],
+    "limitations": [
+      "EXAMPLE_ONLY_NO_MODEL_CALL"
+    ]
+  },
+  "ScenarioDefinition": {
+    "sessionId": "00000000-0000-4000-8000-000000000001",
+    "generation": 1,
+    "environment": "simulation",
+    "id": "S01",
+    "title": "Successful simulated payment",
+    "merchantFixture": "merchant",
+    "expectedOutcome": "PAID",
+    "policyFixture": "ALLOW_DOUBLE",
+    "requiresRealT3ForAcceptance": true,
+    "financialEvents": [
+      {
+        "offsetSeconds": 5,
+        "type": "CONVERSION_SUCCEEDED"
+      },
+      {
+        "offsetSeconds": 10,
+        "type": "MERCHANT_PAID"
+      }
+    ],
+    "provenance": "PLAN_FIXTURE_NOT_EXECUTION"
+  },
+  "BalancesResponse": {
+    "sessionId": "00000000-0000-4000-8000-000000000001",
+    "generation": 1,
+    "environment": "simulation",
+    "fixtureVersion": "atlaspay-demo-2",
+    "logicalTime": "2026-11-26T00:00:00.000Z",
+    "balances": [
+      {
+        "sessionId": "00000000-0000-4000-8000-000000000001",
+        "generation": 1,
+        "environment": "simulation",
+        "accountRef": "source_wallet",
+        "assetId": "fixture:usdc",
+        "confirmed": {
+          "assetId": "fixture:usdc",
+          "atomic": "450000000",
+          "decimals": 6
+        },
+        "available": {
+          "assetId": "fixture:usdc",
+          "atomic": "426000000",
+          "decimals": 6
+        },
+        "reserved": {
+          "assetId": "fixture:usdc",
+          "atomic": "24000000",
+          "decimals": 6
+        },
+        "pending": {
+          "assetId": "fixture:usdc",
+          "atomic": "0",
+          "decimals": 6
+        },
+        "underRecovery": {
+          "assetId": "fixture:usdc",
+          "atomic": "0",
+          "decimals": 6
+        },
+        "observedAt": "2026-11-26T00:00:00.000Z",
+        "fixtureVersion": "atlaspay-demo-2"
+      }
+    ]
+  },
+  "ScenariosResponse": {
+    "sessionId": "00000000-0000-4000-8000-000000000001",
+    "generation": 1,
+    "environment": "simulation",
+    "fixtureVersion": "atlaspay-demo-2",
+    "logicalTime": "2026-11-26T00:00:00.000Z",
+    "executionImplemented": true,
+    "definitions": [
+      {
+        "sessionId": "00000000-0000-4000-8000-000000000001",
+        "generation": 1,
+        "environment": "simulation",
+        "id": "S01",
+        "title": "Successful simulated payment",
+        "merchantFixture": "merchant",
+        "expectedOutcome": "PAID",
+        "policyFixture": "ALLOW_DOUBLE",
+        "requiresRealT3ForAcceptance": true,
+        "financialEvents": [
+          {
+            "offsetSeconds": 5,
+            "type": "CONVERSION_SUCCEEDED"
+          },
+          {
+            "offsetSeconds": 10,
+            "type": "MERCHANT_PAID"
+          }
+        ],
+        "provenance": "PLAN_FIXTURE_NOT_EXECUTION"
+      },
+      {
+        "sessionId": "00000000-0000-4000-8000-000000000001",
+        "generation": 1,
+        "environment": "simulation",
+        "id": "S02",
+        "title": "Unsupported personal QR",
+        "merchantFixture": "personal",
+        "expectedOutcome": "BLOCKED_NO_DEBIT",
+        "policyFixture": "ALLOW_DOUBLE",
+        "requiresRealT3ForAcceptance": false,
+        "financialEvents": [],
+        "provenance": "PLAN_FIXTURE_NOT_EXECUTION"
+      },
+      {
+        "sessionId": "00000000-0000-4000-8000-000000000001",
+        "generation": 1,
+        "environment": "simulation",
+        "id": "S03",
+        "title": "Policy denial or revocation",
+        "merchantFixture": "merchant",
+        "expectedOutcome": "DENIED_NO_DEBIT",
+        "policyFixture": "DENY_DOUBLE",
+        "requiresRealT3ForAcceptance": true,
+        "financialEvents": [],
+        "provenance": "PLAN_FIXTURE_NOT_EXECUTION"
+      },
+      {
+        "sessionId": "00000000-0000-4000-8000-000000000001",
+        "generation": 1,
+        "environment": "simulation",
+        "id": "S04",
+        "title": "Expired quote",
+        "merchantFixture": "merchant",
+        "expectedOutcome": "EXPIRED_REVIEW_REQUIRED",
+        "policyFixture": "ALLOW_DOUBLE",
+        "requiresRealT3ForAcceptance": false,
+        "financialEvents": [],
+        "provenance": "PLAN_FIXTURE_NOT_EXECUTION"
+      },
+      {
+        "sessionId": "00000000-0000-4000-8000-000000000001",
+        "generation": 1,
+        "environment": "simulation",
+        "id": "S05",
+        "title": "Unknown payment, duplicate blocked",
+        "merchantFixture": "merchant",
+        "expectedOutcome": "STATUS_UNKNOWN",
+        "policyFixture": "ALLOW_DOUBLE",
+        "requiresRealT3ForAcceptance": false,
+        "financialEvents": [
+          {
+            "offsetSeconds": 5,
+            "type": "PAYMENT_STATUS_UNKNOWN"
+          }
+        ],
+        "provenance": "PLAN_FIXTURE_NOT_EXECUTION"
+      },
+      {
+        "sessionId": "00000000-0000-4000-8000-000000000001",
+        "generation": 1,
+        "environment": "simulation",
+        "id": "S06",
+        "title": "Conversion succeeds, merchant fails",
+        "merchantFixture": "merchant",
+        "expectedOutcome": "RECOVERY_REQUIRED",
+        "policyFixture": "ALLOW_DOUBLE",
+        "requiresRealT3ForAcceptance": false,
+        "financialEvents": [
+          {
+            "offsetSeconds": 5,
+            "type": "CONVERSION_SUCCEEDED"
+          },
+          {
+            "offsetSeconds": 10,
+            "type": "MERCHANT_REJECTED"
+          }
+        ],
+        "provenance": "PLAN_FIXTURE_NOT_EXECUTION"
+      }
+    ],
+    "illustrativeQuotes": [
+      {
+        "sessionId": "00000000-0000-4000-8000-000000000001",
+        "generation": 1,
+        "environment": "simulation",
+        "id": "quote_fixture_a",
+        "intentRef": "intent_fixture_cafe",
+        "assessmentRef": "assessment_merchant",
+        "sourceAccountRef": "source_wallet",
+        "merchantAmount": {
+          "currency": "THB",
+          "minor": "150000",
+          "exponent": 2
+        },
+        "sourcePrincipal": {
+          "assetId": "fixture:usdc",
+          "atomic": "44750000",
+          "decimals": 6
+        },
+        "totalSourceDebit": {
+          "assetId": "fixture:usdc",
+          "atomic": "45000000",
+          "decimals": 6
+        },
+        "fees": [
+          {
+            "name": "Illustrative service fee",
+            "amount": {
+              "assetId": "fixture:usdc",
+              "atomic": "250000",
+              "decimals": 6
+            },
+            "includedInTotal": true
+          }
+        ],
+        "feeCompleteness": "COMPLETE",
+        "additionalCharges": [],
+        "pricingStatus": "ILLUSTRATIVE",
+        "executable": false,
+        "createdAt": "2026-11-26T00:00:00.000Z",
+        "expiresAt": "2026-11-26T00:01:00.000Z",
+        "evidence": [
+          {
+            "id": "ev_fixture_merchant",
+            "kind": "test_fixture",
+            "origin": "simulation",
+            "reference": "fixture:merchant_demo_cafe",
+            "observedAt": "2026-11-26T00:00:00.000Z",
+            "expiresAt": "2026-11-26T00:01:00.000Z",
+            "fixtureVersion": "atlaspay-demo-2"
+          }
+        ],
+        "limitations": [
+          "NO_LIVE_QR_SETTLEMENT",
+          "ILLUSTRATIVE_PRICE",
+          "PARSER_NOT_IMPLEMENTED"
+        ],
+        "routeDigest": "sha256:b8b44bea78ad96eb6628e9fb0f497ec0301a380ebf3a08538792a77a7a344abc"
+      },
+      {
+        "sessionId": "00000000-0000-4000-8000-000000000001",
+        "generation": 1,
+        "environment": "simulation",
+        "id": "quote_fixture_b",
+        "intentRef": "intent_fixture_cafe",
+        "assessmentRef": "assessment_merchant",
+        "sourceAccountRef": "source_wallet",
+        "merchantAmount": {
+          "currency": "THB",
+          "minor": "150000",
+          "exponent": 2
+        },
+        "sourcePrincipal": {
+          "assetId": "fixture:usdc",
+          "atomic": "45250000",
+          "decimals": 6
+        },
+        "totalSourceDebit": {
+          "assetId": "fixture:usdc",
+          "atomic": "45750000",
+          "decimals": 6
+        },
+        "fees": [
+          {
+            "name": "Illustrative service fee",
+            "amount": {
+              "assetId": "fixture:usdc",
+              "atomic": "500000",
+              "decimals": 6
+            },
+            "includedInTotal": true
+          }
+        ],
+        "feeCompleteness": "COMPLETE",
+        "additionalCharges": [],
+        "pricingStatus": "ILLUSTRATIVE",
+        "executable": false,
+        "createdAt": "2026-11-26T00:00:00.000Z",
+        "expiresAt": "2026-11-26T00:01:00.000Z",
+        "evidence": [
+          {
+            "id": "ev_fixture_merchant",
+            "kind": "test_fixture",
+            "origin": "simulation",
+            "reference": "fixture:merchant_demo_cafe",
+            "observedAt": "2026-11-26T00:00:00.000Z",
+            "expiresAt": "2026-11-26T00:01:00.000Z",
+            "fixtureVersion": "atlaspay-demo-2"
+          }
+        ],
+        "limitations": [
+          "NO_LIVE_QR_SETTLEMENT",
+          "ILLUSTRATIVE_PRICE",
+          "PARSER_NOT_IMPLEMENTED"
+        ],
+        "routeDigest": "sha256:c7abc97476ff9b5b9540819710a02cb94b558fb365a794d3e928f02cb5c4efc6"
+      }
+    ]
+  },
+  "Dashboard": {
+    "environment": "simulation",
+    "fixtureVersion": "atlaspay-demo-2",
+    "observedAt": "2026-11-26T00:00:00.000Z",
+    "persona": {
+      "name": "Amina Demo",
+      "firstName": "Amina",
+      "initials": "AD",
+      "residence": "MY"
+    },
+    "trip": {
+      "id": "trip_bangkok",
+      "city": "Bangkok",
+      "country": "Thailand",
+      "durationDays": 7,
+      "status": "planning",
+      "budget": {
+        "currency": "THB",
+        "minor": "2000000",
+        "exponent": 2
+      }
+    },
+    "wallet": {
+      "available": {
+        "currency": "USDC",
+        "minor": "42600",
+        "exponent": 2
+      },
+      "reserved": {
+        "currency": "USDC",
+        "minor": "2400",
+        "exponent": 2
+      },
+      "pending": {
+        "currency": "MYR",
+        "minor": "12000",
+        "exponent": 2
+      },
+      "underRecovery": {
+        "currency": "USDC",
+        "minor": "0",
+        "exponent": 2
+      },
+      "assetId": "fixture:usdc"
+    },
+    "sources": [
+      {
+        "id": "source_wallet",
+        "name": "Travel wallet",
+        "type": "wallet",
+        "maskedRef": "Fixture · 0042",
+        "balance": {
+          "currency": "USDC",
+          "minor": "45000",
+          "exponent": 2
+        },
+        "status": "fixture"
+      },
+      {
+        "id": "source_bank",
+        "name": "MYR account",
+        "type": "bank",
+        "maskedRef": "Demo account · 1088",
+        "balance": {
+          "currency": "MYR",
+          "minor": "53000",
+          "exponent": 2
+        },
+        "status": "fixture"
+      },
+      {
+        "id": "source_card",
+        "name": "Funding card",
+        "type": "card",
+        "maskedRef": "•••• 4821",
+        "balance": {
+          "currency": "MYR",
+          "minor": "0",
+          "exponent": 2
+        },
+        "status": "fixture"
+      }
+    ],
+    "activity": [
+      {
+        "id": "fixture_cafe",
+        "merchant": "Sawatdee Café",
+        "description": "Merchant payment fixture",
+        "category": "Food & drink",
+        "amount": {
+          "currency": "THB",
+          "minor": "18000",
+          "exponent": 2
+        },
+        "direction": "out",
+        "status": "completed",
+        "date": "2026-11-26T02:35:00.000Z",
+        "initials": "SC"
+      },
+      {
+        "id": "fixture_topup",
+        "merchant": "Wallet top-up",
+        "description": "Synthetic funding record",
+        "category": "Funding",
+        "amount": {
+          "currency": "USDC",
+          "minor": "10000",
+          "exponent": 2
+        },
+        "direction": "in",
+        "status": "completed",
+        "date": "2026-11-25T10:10:00.000Z",
+        "initials": "+"
+      },
+      {
+        "id": "fixture_market",
+        "merchant": "Chatuchak Market",
+        "description": "Payment under review",
+        "category": "Shopping",
+        "amount": {
+          "currency": "THB",
+          "minor": "85000",
+          "exponent": 2
+        },
+        "direction": "out",
+        "status": "recovery",
+        "date": "2026-11-25T07:20:00.000Z",
+        "initials": "CM"
+      },
+      {
+        "id": "fixture_pending",
+        "merchant": "MYR transfer",
+        "description": "Awaiting simulated funding",
+        "category": "Funding",
+        "amount": {
+          "currency": "MYR",
+          "minor": "12000",
+          "exponent": 2
+        },
+        "direction": "in",
+        "status": "pending",
+        "date": "2026-11-25T04:15:00.000Z",
+        "initials": "↗"
+      }
+    ],
+    "integrations": {
+      "ai": "not_configured",
+      "t3": "not_configured",
+      "aurora": "future_only"
+    }
+  },
+  "Workspace": {
+    "sessionId": "00000000-0000-4000-8000-000000000001",
+    "generation": 1,
+    "environment": "simulation",
+    "fixtureVersion": "atlaspay-demo-2",
+    "logicalTime": "2026-11-26T00:00:00.000Z",
+    "readAt": "2026-11-26T00:00:00.000Z",
+    "session": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "csrfToken": "0000000000000000000000000000000000000000000000000000000000000000",
+      "expiresAt": "2026-11-26T01:00:00.000Z",
+      "generation": 1
+    },
+    "persona": {
+      "name": "Amina Demo",
+      "firstName": "Amina",
+      "initials": "AD",
+      "residence": "MY"
+    },
+    "trip": {
+      "sessionId": "00000000-0000-4000-8000-000000000001",
+      "generation": 1,
+      "environment": "simulation",
+      "id": "trip_bangkok",
+      "personaRef": "traveler_demo_01",
+      "destination": "TH",
+      "city": "Bangkok",
+      "durationDays": 7,
+      "startsAt": "2026-11-26T00:00:00.000Z",
+      "budget": {
+        "currency": "THB",
+        "minor": "2000000",
+        "exponent": 2
+      },
+      "preferencesVersion": 1,
+      "fixtureVersion": "atlaspay-demo-2"
+    },
+    "sources": [
+      {
+        "sessionId": "00000000-0000-4000-8000-000000000001",
+        "generation": 1,
+        "environment": "simulation",
+        "id": "source_wallet",
+        "type": "wallet",
+        "assetId": "fixture:usdc",
+        "name": "Travel wallet",
+        "maskedRef": "Fixture · 0042",
+        "fixtureVersion": "atlaspay-demo-2"
+      }
+    ],
+    "balances": [
+      {
+        "sessionId": "00000000-0000-4000-8000-000000000001",
+        "generation": 1,
+        "environment": "simulation",
+        "accountRef": "source_wallet",
+        "assetId": "fixture:usdc",
+        "confirmed": {
+          "assetId": "fixture:usdc",
+          "atomic": "450000000",
+          "decimals": 6
+        },
+        "available": {
+          "assetId": "fixture:usdc",
+          "atomic": "426000000",
+          "decimals": 6
+        },
+        "reserved": {
+          "assetId": "fixture:usdc",
+          "atomic": "24000000",
+          "decimals": 6
+        },
+        "pending": {
+          "assetId": "fixture:usdc",
+          "atomic": "0",
+          "decimals": 6
+        },
+        "underRecovery": {
+          "assetId": "fixture:usdc",
+          "atomic": "0",
+          "decimals": 6
+        },
+        "observedAt": "2026-11-26T00:00:00.000Z",
+        "fixtureVersion": "atlaspay-demo-2"
+      }
+    ],
+    "activity": [
+      {
+        "id": "fixture_cafe",
+        "merchant": "Sawatdee Café",
+        "description": "Merchant payment fixture",
+        "category": "Food & drink",
+        "amount": {
+          "currency": "THB",
+          "minor": "18000",
+          "exponent": 2
+        },
+        "direction": "out",
+        "status": "completed",
+        "date": "2026-11-26T02:35:00.000Z",
+        "initials": "SC"
+      },
+      {
+        "id": "fixture_topup",
+        "merchant": "Wallet top-up",
+        "description": "Synthetic funding record",
+        "category": "Funding",
+        "amount": {
+          "currency": "USDC",
+          "minor": "10000",
+          "exponent": 2
+        },
+        "direction": "in",
+        "status": "completed",
+        "date": "2026-11-25T10:10:00.000Z",
+        "initials": "+"
+      },
+      {
+        "id": "fixture_market",
+        "merchant": "Chatuchak Market",
+        "description": "Payment under review",
+        "category": "Shopping",
+        "amount": {
+          "currency": "THB",
+          "minor": "85000",
+          "exponent": 2
+        },
+        "direction": "out",
+        "status": "recovery",
+        "date": "2026-11-25T07:20:00.000Z",
+        "initials": "CM"
+      },
+      {
+        "id": "fixture_pending",
+        "merchant": "MYR transfer",
+        "description": "Awaiting simulated funding",
+        "category": "Funding",
+        "amount": {
+          "currency": "MYR",
+          "minor": "12000",
+          "exponent": 2
+        },
+        "direction": "in",
+        "status": "pending",
+        "date": "2026-11-25T04:15:00.000Z",
+        "initials": "↗"
+      }
+    ],
+    "activityOrigin": "test_fixture",
+    "integrations": {
+      "ai": "not_configured",
+      "t3": "not_configured",
+      "aurora": "future_only"
+    }
+  }
+}
