@@ -1,4 +1,4 @@
-import { invoke, InvokeError, discoverWhoami } from '@terminal3/t3n-client';
+import { invoke, InvokeError, discoverWhoami, AttestedTlsError } from '@terminal3/t3n-client';
 import { digest } from '../../../packages/domain/quotes.ts';
 import { validateT3Verdict, T3Failure } from './t3-policy.ts';
 export type PrivateVerdict = ReturnType<typeof validateT3Verdict>;
@@ -6,6 +6,17 @@ export interface PrivateAdapter {
   origin: 't3_live' | 'test_double';
   identityRef: string;
   check(signal: AbortSignal): Promise<PrivateVerdict>;
+}
+export function privateCheckFailure(error: unknown, signal: AbortSignal): T3Failure {
+  if (signal.aborted) return new T3Failure('T3_CANCELLED');
+  if (error instanceof T3Failure) return error;
+  if (error instanceof AttestedTlsError) return new T3Failure('T3_TRANSPORT_UNVERIFIED');
+  if (error instanceof InvokeError) {
+    if (error.reason === 'insufficient_credit') return new T3Failure('T3_CREDITS_UNAVAILABLE');
+    if (error.status === 403) return new T3Failure('T3_ACCESS_DENIED');
+    if (error.status === 429) return new T3Failure('T3_RATE_LIMIT');
+  }
+  return new T3Failure('T3_UNAVAILABLE');
 }
 export function privateAdapter(env: NodeJS.ProcessEnv = process.env): PrivateAdapter | null {
   if (env.T3_PRIVATE_CHECKS_ENABLED !== 'true') return null;
@@ -82,13 +93,7 @@ export function privateAdapter(env: NodeJS.ProcessEnv = process.env): PrivateAda
         });
         return validateT3Verdict(raw, Math.floor(Date.now() / 1000));
       } catch (e) {
-        if (e instanceof T3Failure) throw e;
-        if (e instanceof InvokeError) {
-          if (e.reason === 'insufficient_credit') throw new T3Failure('T3_CREDITS_UNAVAILABLE');
-          if (e.status === 403) throw new T3Failure('T3_ACCESS_DENIED');
-          if (e.status === 429) throw new T3Failure('T3_RATE_LIMIT');
-        }
-        throw new T3Failure(signal.aborted ? 'T3_CANCELLED' : 'T3_UNAVAILABLE');
+        throw privateCheckFailure(e, signal);
       }
     },
   };

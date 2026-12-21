@@ -9,6 +9,8 @@ const errors: Record<string, string> = {
     'The agent could not access this policy. No private eligibility decision was returned. Review the grant and request a new check after access is restored.',
   T3_CREDITS_UNAVAILABLE:
     'Testnet credits are unavailable. No private eligibility decision was returned.',
+  T3_TRANSPORT_UNVERIFIED:
+    'The testnet connection could not be verified. Private checks are unavailable until the provider connection is verified.',
   T3_RATE_LIMIT:
     'The provider’s query interval was reached. Wait a minute before explicitly requesting a new check.',
   T3_NOT_CONFIGURED: 'The private-check provider is not configured.',
