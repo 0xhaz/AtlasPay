@@ -11,7 +11,7 @@ const url = new URL(origin);
 const hosted = process.argv.includes('--hosted');
 if (
   (hosted
-    ? url.protocol !== 'https:' || !process.env.DEMO_ACCESS_CODE
+    ? url.protocol !== 'https:'
     : url.protocol !== 'http:' || !['localhost', '127.0.0.1'].includes(url.hostname)) ||
   url.username ||
   url.password ||
@@ -19,9 +19,7 @@ if (
   url.search ||
   url.hash
 )
-  throw new Error(
-    'Use a loopback HTTP origin, or an exact HTTPS WEB_ORIGIN with --hosted and DEMO_ACCESS_CODE.',
-  );
+  throw new Error('Use a loopback HTTP origin, or an exact HTTPS WEB_ORIGIN with --hosted.');
 const base = `${url.origin}/api`;
 const expected = {
   S01: 'PAID',
@@ -46,7 +44,7 @@ for (const scenarioId of Object.keys(expected) as (keyof typeof expected)[]) {
   const entry = await fetch(`${base}/v1/demo/sessions`, {
     method: 'POST',
     headers: { Origin: origin, 'Content-Type': 'application/json' },
-    body: JSON.stringify(hosted ? { accessCode: process.env.DEMO_ACCESS_CODE } : {}),
+    body: '{}',
     signal: AbortSignal.timeout(10000),
   });
   assert.equal(entry.status, 201);

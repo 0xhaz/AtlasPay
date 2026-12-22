@@ -74,9 +74,9 @@ node scripts/configure-railway.mjs --project=<id> --environment=<id> --api=<serv
 
 Set `APP_DEPLOYMENT=hosted` on all three application services. The API and worker need a private `DATABASE_URL`; only the API needs `ANTHROPIC_API_KEY` and the AI caps from `.env.example`. Keep `T3_PRIVATE_CHECKS_ENABLED=false`. API deployment runs migrations and the idempotent synthetic seed before startup. The worker runs continuously without an HTTP health check.
 
-Vercel and the API share an exact HTTPS `WEB_ORIGIN` and a random 32-byte hex `API_PROXY_SECRET`. Vercel also needs the API's HTTPS `API_ORIGIN`. The API needs `DEMO_ACCESS_CODE_HASH`, the SHA-256 hex digest of a separately generated high-entropy invitation code. Store these as platform secrets; never use `NEXT_PUBLIC_*`, commit a value or copy production secrets into preview environments. The API accepts application requests only through the authenticated gateway; health endpoints remain public. The landing page is public, and demo entry requires the invitation code. Sessions use secure, HTTP-only cookies, exact-origin checks and persistent entry/AI limits.
+Vercel and the API share an exact HTTPS `WEB_ORIGIN` and a random 32-byte hex `API_PROXY_SECRET`. Vercel also needs the API's HTTPS `API_ORIGIN`. Store these as platform secrets; never use `NEXT_PUBLIC_*`, commit a value or copy production secrets into preview environments. The API accepts application requests only through the authenticated gateway; health endpoints remain public. The landing page and demo entry are public; each explicit entry creates an isolated synthetic session. Sessions use secure, HTTP-only cookies, exact-origin checks and persistent entry/AI limits.
 
-After deployment, verify the public landing, protected entry and all six simulator outcomes through the gateway. The rehearsal requires an explicit hosted opt-in; provide the invitation through a private environment rather than a command argument:
+After deployment, verify the public landing, code-free entry and all six simulator outcomes through the gateway. The rehearsal requires an explicit hosted opt-in:
 
 ```sh
 WEB_ORIGIN=https://<frontend-host> pnpm demo:rehearse --hosted

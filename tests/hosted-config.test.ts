@@ -1,8 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
 import { assertLocalDatabase, readConfig, readDatabaseConfig } from '../apps/api/src/config.ts';
-import { matchesAccessCode, matchesSecret } from '../apps/api/src/hosted-access.ts';
+import { matchesSecret } from '../apps/api/src/hosted-access.ts';
 import { proxyApi } from '../apps/web/lib/server/api-gateway.ts';
 import { createDemoClient, DemoApiError, WorkspaceStore } from '../apps/web/lib/demo-client.ts';
 
@@ -15,7 +14,6 @@ const settings = {
   WEB_ORIGIN: origin,
   DATABASE_URL: 'postgres://demo:fixture@postgres.railway.internal:5432/railway',
   API_PROXY_SECRET: secret,
-  DEMO_ACCESS_CODE_HASH: createHash('sha256').update('fixture-invitation').digest('hex'),
 };
 test('hosted mode is explicit, exact-origin and credential-gated while local/operator database guards remain', () => {
   assert.equal(readConfig({}).hosted, false);
@@ -36,7 +34,6 @@ test('hosted mode is explicit, exact-origin and credential-gated while local/ope
     { WEB_ORIGIN: 'http://atlaspay.example' },
     { WEB_ORIGIN: 'https://atlaspay.example/path' },
     { API_PROXY_SECRET: '' },
-    { DEMO_ACCESS_CODE_HASH: '' },
     { DATABASE_URL: 'https://private-canary.example/db' },
   ])
     assert.throws(
@@ -44,9 +41,6 @@ test('hosted mode is explicit, exact-origin and credential-gated while local/ope
       (error) => error instanceof Error && !error.message.includes('private-canary'),
     );
   assert.throws(() => readConfig({ APP_DEPLOYMENT: 'hosted' }));
-  assert.ok(matchesAccessCode('fixture-invitation', settings.DEMO_ACCESS_CODE_HASH));
-  assert.equal(matchesAccessCode('wrong', settings.DEMO_ACCESS_CODE_HASH), false);
-  assert.equal(matchesAccessCode('fixture-invitation', 'bad-hash'), false);
   assert.ok(matchesSecret(secret, secret));
   assert.equal(matchesSecret([secret], secret), false);
 });
@@ -225,32 +219,27 @@ test('gateway preserves bodyless logout when Next supplies an empty DELETE strea
   assert.equal(response.status, 200);
   assert.equal(calls, 1);
 });
-test('invitation is sent only on explicit entry, cleared from store state and can be corrected without a reconnect loop', async () => {
+test('public entry sends no access code and rate-limit feedback preserves the entry screen', async () => {
   let body: unknown;
   const client = createDemoClient((async (_url, init) => {
     body = JSON.parse(init!.body as string);
-    return Response.json({ error: { code: 'DEMO_ACCESS_REQUIRED' } }, { status: 403 });
+    return Response.json({ error: { code: 'DEMO_ENTRY_LIMIT' } }, { status: 429 });
   }) as typeof fetch);
-  await assert.rejects(
-    client.enter(new AbortController().signal, 'private-invite'),
-    /valid demo access code/,
-  );
-  assert.deepEqual(body, { accessCode: 'private-invite' });
+  await assert.rejects(client.enter(new AbortController().signal), /daily limit/);
+  assert.deepEqual(body, {});
   let entries = 0;
   const store = new WorkspaceStore({
-    enter: async (_signal, code) => {
+    enter: async () => {
       entries++;
-      assert.equal(code, 'corrected-invite');
-      throw new DemoApiError('DEMO_ACCESS_REQUIRED', 403);
+      throw new DemoApiError('DEMO_ENTRY_LIMIT', 429);
     },
     load: async () => {
       throw Error('should not load');
     },
     leave: async () => ({}),
   });
-  await store.refresh(true, 'corrected-invite');
+  await store.refresh(true);
   assert.equal(store.getSnapshot().phase, 'entry');
-  assert.doesNotMatch(JSON.stringify(store.getSnapshot()), /corrected-invite/);
-  await store.refresh(true, 'corrected-invite');
+  await store.refresh(true);
   assert.equal(entries, 2);
 });

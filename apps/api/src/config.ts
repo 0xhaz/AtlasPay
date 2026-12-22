@@ -42,7 +42,6 @@ export function readConfig(env: NodeJS.ProcessEnv = process.env) {
         .string()
         .default('postgresql://atlaspay:atlaspay_local_only@127.0.0.1:54347/atlaspay_demo'),
       API_PROXY_SECRET: z.string().optional(),
-      DEMO_ACCESS_CODE_HASH: z.string().optional(),
     })
     .safeParse(env);
   if (!config.success)
@@ -53,13 +52,8 @@ export function readConfig(env: NodeJS.ProcessEnv = process.env) {
   const hosted = values.APP_DEPLOYMENT === 'hosted';
   readDatabaseConfig(env);
   if (hosted) {
-    if (
-      !/^[a-f0-9]{64}$/.test(values.API_PROXY_SECRET ?? '') ||
-      !/^[a-f0-9]{64}$/.test(values.DEMO_ACCESS_CODE_HASH ?? '')
-    )
-      throw new Error(
-        'Hosted demo requires API_PROXY_SECRET and DEMO_ACCESS_CODE_HASH (64 lowercase hex characters each).',
-      );
+    if (!/^[a-f0-9]{64}$/.test(values.API_PROXY_SECRET ?? ''))
+      throw new Error('Hosted demo requires API_PROXY_SECRET (64 lowercase hex characters).');
     if (!env.DATABASE_URL || !env.WEB_ORIGIN)
       throw new Error('Hosted demo requires explicit database and web origin settings.');
   }

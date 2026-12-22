@@ -8,19 +8,6 @@ export function matchesSecret(candidate: unknown, expected: string) {
     createHash('sha256').update(expected).digest(),
   );
 }
-export function matchesAccessCode(candidate: unknown, expectedHash: string) {
-  if (
-    typeof candidate !== 'string' ||
-    !candidate ||
-    candidate.length > 128 ||
-    !/^[a-f0-9]{64}$/.test(expectedHash)
-  )
-    return false;
-  return timingSafeEqual(
-    createHash('sha256').update(candidate).digest(),
-    Buffer.from(expectedHash, 'hex'),
-  );
-}
 // These limits are global and durable: session rotation, deploys and replicas
 // cannot replenish the hosted entry budget. No forwarded client IP is trusted.
 export async function reserveEntryBudget(client: Pool | PoolClient, period: 'minute' | 'day') {

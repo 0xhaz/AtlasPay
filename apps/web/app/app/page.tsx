@@ -7,5 +7,5 @@ export const metadata: Metadata = {
 };
 
 export default function AppPage() {
-  return <AtlasApp accessRequired={process.env.APP_DEPLOYMENT === 'hosted'} />;
+  return <AtlasApp />;
 }

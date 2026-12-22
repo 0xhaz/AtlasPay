@@ -38,7 +38,7 @@ export function useWorkspace() {
   return {
     state,
     refresh: () => store.refresh(),
-    enter: (accessCode?: string) => store.refresh(true, accessCode),
+    enter: () => store.refresh(true),
     signOut: () => store.signOut(),
   };
 }

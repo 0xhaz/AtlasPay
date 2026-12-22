@@ -17,7 +17,7 @@ import { anthropicAdapter, type AgentModelAdapter } from './assistant-model.ts';
 import { assistantState, runAssistant } from './assistant-service.ts';
 import { applyPreference } from './assistant-preferences.ts';
 import { readConfig } from './config.ts';
-import { matchesAccessCode, matchesSecret, reserveEntryBudget } from './hosted-access.ts';
+import { matchesSecret, reserveEntryBudget } from './hosted-access.ts';
 import { privateAdapter, type PrivateAdapter } from './private-adapter.ts';
 import { privacyState, runPrivateCheck } from './private-service.ts';
 import { startSimulation, readSimulations, readSimulation } from './simulation-store.ts';
@@ -54,7 +54,6 @@ export async function buildApp(
               'req.headers.authorization',
               'req.headers["x-csrf-token"]',
               'req.headers["x-atlaspay-proxy-secret"]',
-              'req.body.accessCode',
               'res.headers["set-cookie"]',
             ],
           },
@@ -194,7 +193,7 @@ export async function buildApp(
         body: {
           type: 'object',
           additionalProperties: false,
-          properties: { accessCode: { type: 'string', maxLength: 128 } },
+          properties: {},
         },
       },
     },
@@ -216,16 +215,6 @@ export async function buildApp(
         });
       const existing = await ownedSession(request);
       if (existing) return sessionView(existing);
-      if (
-        config.hosted &&
-        !matchesAccessCode(
-          (request.body as { accessCode?: string } | undefined)?.accessCode,
-          config.DEMO_ACCESS_CODE_HASH!,
-        )
-      )
-        return reply.code(403).send({
-          error: { code: 'DEMO_ACCESS_REQUIRED', message: 'Enter the demo access code.' },
-        });
       const id = randomUUID(),
         token = randomBytes(32).toString('hex'),
         csrf = randomBytes(32).toString('hex');
