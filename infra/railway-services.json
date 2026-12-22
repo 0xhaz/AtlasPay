@@ -1,0 +1,21 @@
+{
+  "api": {
+    "build.builder": "DOCKERFILE",
+    "build.dockerfilePath": "infra/Dockerfile",
+    "deploy.preDeployCommand": ["pnpm db:deploy"],
+    "deploy.startCommand": "pnpm start:api",
+    "deploy.healthcheckPath": "/health/ready",
+    "deploy.healthcheckTimeout": 120,
+    "deploy.restartPolicyType": "ON_FAILURE",
+    "deploy.restartPolicyMaxRetries": 3,
+    "deploy.sleepApplication": false
+  },
+  "worker": {
+    "build.builder": "DOCKERFILE",
+    "build.dockerfilePath": "infra/Dockerfile",
+    "deploy.startCommand": "pnpm start:worker",
+    "deploy.restartPolicyType": "ON_FAILURE",
+    "deploy.restartPolicyMaxRetries": 3,
+    "deploy.sleepApplication": false
+  }
+}

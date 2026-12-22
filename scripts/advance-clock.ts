@@ -1,5 +1,6 @@
 import { createPool } from '../apps/api/src/db.ts';
 import { advanceClock } from '../apps/api/src/financial-store.ts';
+import { assertLocalDatabase, readDatabaseConfig } from '../apps/api/src/config.ts';
 
 const arg = (name: string) =>
   process.argv.find((value) => value.startsWith(`--${name}=`))?.slice(name.length + 3);
@@ -17,6 +18,7 @@ if (
   throw new Error(
     'Usage: pnpm demo:advance --session=<UUID> --generation=<N> --seconds=<0..86400> --key=<stable-operation-key> --confirm',
   );
+assertLocalDatabase(readDatabaseConfig().DATABASE_URL);
 const pool = createPool();
 try {
   const result = await advanceClock(

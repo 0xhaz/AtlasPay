@@ -1,0 +1,17 @@
+.git
+.env
+.env.*
+.local
+.vercel
+.railway
+.agents
+.codex
+.aws
+docs
+**/node_modules
+**/.next
+**/target
+**/*.tsbuildinfo
+**/*.md
+**/*.log
+banking-main

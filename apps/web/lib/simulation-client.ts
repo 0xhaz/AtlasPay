@@ -68,7 +68,7 @@ export function createSimulationClient(fetcher: typeof fetch = fetch) {
       )
         throw error;
       throw new Error(
-        'Cannot reach the local simulator. Refresh status before retrying; no action is queued in this browser.',
+        'Cannot reach the simulator. Refresh status before retrying; no action is queued in this browser.',
         { cause: error },
       );
     } finally {

@@ -9,21 +9,25 @@ export class DemoApiError extends Error {
     super(
       code === 'SESSION_REQUIRED'
         ? 'Your demo session has ended. Enter again to continue.'
-        : code === 'STALE_GENERATION'
-          ? 'The demo changed while loading. Refresh to get the latest state.'
-          : code === 'OFFLINE'
-            ? 'Your browser is offline. The last loaded information may be out of date.'
-            : code === 'INVALID_RESPONSE'
-              ? 'The demo returned inconsistent data. Refresh before continuing.'
-              : code === 'REQUEST_TIMEOUT'
-                ? 'The local demo took too long to respond. Try refreshing.'
-                : 'Cannot reach the local demo. Check that the API and database are running, then retry.',
+        : code === 'DEMO_ACCESS_REQUIRED'
+          ? 'Enter a valid demo access code to continue.'
+          : code === 'DEMO_ENTRY_LIMIT'
+            ? 'Demo entry is busy or its daily limit has been reached. Try again later.'
+            : code === 'STALE_GENERATION'
+              ? 'The demo changed while loading. Refresh to get the latest state.'
+              : code === 'OFFLINE'
+                ? 'Your browser is offline. The last loaded information may be out of date.'
+                : code === 'INVALID_RESPONSE'
+                  ? 'The demo returned inconsistent data. Refresh before continuing.'
+                  : code === 'REQUEST_TIMEOUT'
+                    ? 'The demo took too long to respond. Try refreshing.'
+                    : 'Cannot reach the demo service. Try reconnecting shortly.',
     );
   }
 }
 export type WorkspaceTransport = {
   load: (signal: AbortSignal) => Promise<Workspace>;
-  enter: (signal: AbortSignal) => Promise<unknown>;
+  enter: (signal: AbortSignal, accessCode?: string) => Promise<unknown>;
   leave: (csrf: string, signal: AbortSignal) => Promise<unknown>;
 };
 export function createDemoClient(fetcher: typeof fetch = fetch): WorkspaceTransport {
@@ -77,11 +81,11 @@ export function createDemoClient(fetcher: typeof fetch = fetch): WorkspaceTransp
       if (!parsed.success) throw new DemoApiError('INVALID_RESPONSE');
       return parsed.data;
     },
-    async enter(signal) {
+    async enter(signal, accessCode) {
       const value = await request('/v1/demo/sessions', signal, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: '{}',
+        body: JSON.stringify(accessCode ? { accessCode } : {}),
       });
       if (!sessionSchema.safeParse(value).success) throw new DemoApiError('INVALID_RESPONSE');
       return value;
@@ -132,7 +136,7 @@ export class WorkspaceStore {
     this.sequence++;
     this.controller?.abort();
   };
-  async refresh(enter = false) {
+  async refresh(enter = false, accessCode?: string) {
     if (this.value.signingOut || (enter && this.value.refreshing)) return;
     this.cancel();
     const sequence = this.sequence,
@@ -146,7 +150,7 @@ export class WorkspaceStore {
       problem: null,
     });
     try {
-      if (enter) await this.transport.enter(controller.signal);
+      if (enter) await this.transport.enter(controller.signal, accessCode);
       const workspace = workspaceSchema.parse(await this.transport.load(controller.signal));
       if (sequence !== this.sequence) return;
       this.set({
@@ -170,6 +174,10 @@ export class WorkspaceStore {
           phase: previous || enter ? 'expired' : 'entry',
           problem: previous || enter ? problem : null,
         });
+        return;
+      }
+      if (!previous && ['DEMO_ACCESS_REQUIRED', 'DEMO_ENTRY_LIMIT'].includes(problem.code)) {
+        this.set({ ...initialWorkspaceState, phase: 'entry', problem });
         return;
       }
       this.set({

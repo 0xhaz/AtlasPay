@@ -17,6 +17,7 @@ import { anthropicAdapter, type AgentModelAdapter } from './assistant-model.ts';
 import { assistantState, runAssistant } from './assistant-service.ts';
 import { applyPreference } from './assistant-preferences.ts';
 import { readConfig } from './config.ts';
+import { matchesAccessCode, matchesSecret, reserveEntryBudget } from './hosted-access.ts';
 import { privateAdapter, type PrivateAdapter } from './private-adapter.ts';
 import { privacyState, runPrivateCheck } from './private-service.ts';
 import { startSimulation, readSimulations, readSimulation } from './simulation-store.ts';
@@ -24,7 +25,6 @@ import { ZodError } from 'zod';
 import { assessQr, confirmReview, readLatestReview } from './review-store.ts';
 
 const hash = (value: string) => createHash('sha256').update(value).digest('hex');
-const sessionName = 'atlaspay_demo';
 
 export async function buildApp(
   pool: Pool,
@@ -33,9 +33,11 @@ export async function buildApp(
     privateAdapter?: PrivateAdapter | null;
     modelAdapter?: AgentModelAdapter | null;
     assistantSettings?: ReturnType<typeof assistantConfig>;
+    config?: ReturnType<typeof readConfig>;
   } = {},
 ) {
-  const config = readConfig();
+  const config = options.config ?? readConfig();
+  const sessionName = config.hosted ? '__Host-atlaspay_demo' : 'atlaspay_demo';
   const aiConfig = options.assistantSettings ?? assistantConfig();
   const modelAdapter =
     options.modelAdapter === undefined ? anthropicAdapter(aiConfig) : options.modelAdapter;
@@ -51,6 +53,8 @@ export async function buildApp(
               'req.headers.cookie',
               'req.headers.authorization',
               'req.headers["x-csrf-token"]',
+              'req.headers["x-atlaspay-proxy-secret"]',
+              'req.body.accessCode',
               'res.headers["set-cookie"]',
             ],
           },
@@ -58,9 +62,23 @@ export async function buildApp(
     trustProxy: false,
   });
   await app.register(cookie);
-  app.addHook('onRequest', async (_request, reply) => {
+  app.addHook('onRequest', async (request, reply) => {
     reply.header('Cache-Control', 'no-store');
     reply.header('X-Content-Type-Options', 'nosniff');
+    const health =
+      ['GET', 'HEAD'].includes(request.method) &&
+      ['/health/live', '/health/ready'].includes(request.url);
+    if (
+      config.hosted &&
+      !health &&
+      !matchesSecret(request.headers['x-atlaspay-proxy-secret'], config.API_PROXY_SECRET!)
+    )
+      return reply.code(403).send({
+        error: {
+          code: 'PROXY_REQUIRED',
+          message: 'Use the demo website to access this service.',
+        },
+      });
   });
   app.addHook('onClose', async () => {
     await pool.end();
@@ -106,7 +124,7 @@ export async function buildApp(
       return reply.code(status).send({
         error: {
           code: error.code,
-          message: 'Refresh the local demo state before continuing.',
+          message: 'Refresh the demo state before continuing.',
           requestId: request.id,
         },
       });
@@ -121,7 +139,7 @@ export async function buildApp(
         code: failure.validation ? 'INVALID_REQUEST' : 'SERVICE_UNAVAILABLE',
         message: failure.validation
           ? 'Check the request and try again.'
-          : 'The local demo service is unavailable. Check database setup.',
+          : 'The demo service is unavailable. Try reconnecting shortly.',
         requestId: request.id,
       },
     });
@@ -165,33 +183,64 @@ export async function buildApp(
     const session = await ownedSession(request);
     if (!session)
       return reply.code(401).send({
-        error: { code: 'SESSION_REQUIRED', message: 'Enter the local demo to continue.' },
+        error: { code: 'SESSION_REQUIRED', message: 'Enter the demo to continue.' },
       });
     return sessionView(session);
   });
   app.post(
     '/v1/demo/sessions',
-    { schema: { body: { type: 'object', additionalProperties: false, properties: {} } } },
+    {
+      schema: {
+        body: {
+          type: 'object',
+          additionalProperties: false,
+          properties: { accessCode: { type: 'string', maxLength: 128 } },
+        },
+      },
+    },
     async (request, reply) => {
       if (
-        !config.localOrigins.has(request.headers.origin ?? '') ||
-        !['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(request.ip)
+        !config.allowedOrigins.has(request.headers.origin ?? '') ||
+        (!config.hosted && !['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(request.ip))
       ) {
         return reply.code(403).send({
           error: {
-            code: 'LOCAL_ORIGIN_REQUIRED',
-            message: 'Demo entry is restricted to the local app origin.',
+            code: config.hosted ? 'APP_ORIGIN_REQUIRED' : 'LOCAL_ORIGIN_REQUIRED',
+            message: 'Demo entry is restricted to the configured app origin.',
           },
         });
       }
+      if (config.hosted && !(await reserveEntryBudget(pool, 'minute')))
+        return reply.code(429).send({
+          error: { code: 'DEMO_ENTRY_LIMIT', message: 'Demo entry is busy. Try again later.' },
+        });
       const existing = await ownedSession(request);
       if (existing) return sessionView(existing);
+      if (
+        config.hosted &&
+        !matchesAccessCode(
+          (request.body as { accessCode?: string } | undefined)?.accessCode,
+          config.DEMO_ACCESS_CODE_HASH!,
+        )
+      )
+        return reply.code(403).send({
+          error: { code: 'DEMO_ACCESS_REQUIRED', message: 'Enter the demo access code.' },
+        });
       const id = randomUUID(),
         token = randomBytes(32).toString('hex'),
         csrf = randomBytes(32).toString('hex');
       const client = await pool.connect();
       try {
         await client.query('BEGIN');
+        if (config.hosted && !(await reserveEntryBudget(client, 'day'))) {
+          await client.query('ROLLBACK');
+          return reply.code(429).send({
+            error: {
+              code: 'DEMO_ENTRY_LIMIT',
+              message: 'The daily demo entry limit has been reached.',
+            },
+          });
+        }
         const session = await client.query(
           "INSERT INTO demo_sessions(id,token_hash,csrf_token,expires_at) VALUES($1,$2,$3,now()+interval '60 minutes') RETURNING expires_at",
           [id, hash(token), csrf],
@@ -235,7 +284,7 @@ export async function buildApp(
         .code(401)
         .send({ error: { code: 'SESSION_REQUIRED', message: 'Session expired.' } });
     if (
-      !config.localOrigins.has(request.headers.origin ?? '') ||
+      !config.allowedOrigins.has(request.headers.origin ?? '') ||
       request.headers['x-csrf-token'] !== session.csrf_token
     ) {
       return reply
@@ -243,14 +292,19 @@ export async function buildApp(
         .send({ error: { code: 'CSRF_REJECTED', message: 'Refresh the app before signing out.' } });
     }
     await pool.query('DELETE FROM demo_sessions WHERE id=$1', [session.id]);
-    reply.clearCookie(sessionName, { path: '/' });
+    reply.clearCookie(sessionName, {
+      path: '/',
+      secure: config.hosted,
+      httpOnly: true,
+      sameSite: 'strict',
+    });
     return { signedOut: true };
   });
   app.get('/v1/dashboard', async (request, reply) => {
     const session = await ownedSession(request);
     if (!session)
       return reply.code(401).send({
-        error: { code: 'SESSION_REQUIRED', message: 'Enter the local demo to continue.' },
+        error: { code: 'SESSION_REQUIRED', message: 'Enter the demo to continue.' },
       });
     return readDashboard(pool, {
       sessionId: session.id,
@@ -262,7 +316,7 @@ export async function buildApp(
     const session = await ownedSession(request);
     if (!session)
       return reply.code(401).send({
-        error: { code: 'SESSION_REQUIRED', message: 'Enter the local demo to continue.' },
+        error: { code: 'SESSION_REQUIRED', message: 'Enter the demo to continue.' },
       });
     return withGeneration(
       pool,
@@ -274,7 +328,7 @@ export async function buildApp(
     const session = await ownedSession(request);
     if (!session)
       return reply.code(401).send({
-        error: { code: 'SESSION_REQUIRED', message: 'Enter the local demo to continue.' },
+        error: { code: 'SESSION_REQUIRED', message: 'Enter the demo to continue.' },
       });
     return withGeneration(
       pool,
@@ -295,7 +349,7 @@ export async function buildApp(
     const session = await ownedSession(request);
     if (!session) return reply.code(401).send({ error: { code: 'SESSION_REQUIRED' } });
     if (
-      !config.localOrigins.has(request.headers.origin ?? '') ||
+      !config.allowedOrigins.has(request.headers.origin ?? '') ||
       request.headers['x-csrf-token'] !== session.csrf_token
     )
       return reply.code(403).send({ error: { code: 'CSRF_REJECTED' } });
@@ -320,7 +374,7 @@ export async function buildApp(
     const session = await ownedSession(request);
     if (!session)
       return reply.code(401).send({
-        error: { code: 'SESSION_REQUIRED', message: 'Enter the local demo to continue.' },
+        error: { code: 'SESSION_REQUIRED', message: 'Enter the demo to continue.' },
       });
     return withGeneration(
       pool,
@@ -347,7 +401,7 @@ export async function buildApp(
       const session = await ownedSession(request);
       if (!session) return reply.code(401).send({ error: { code: 'SESSION_REQUIRED' } });
       if (
-        !config.localOrigins.has(request.headers.origin ?? '') ||
+        !config.allowedOrigins.has(request.headers.origin ?? '') ||
         request.headers['x-csrf-token'] !== session.csrf_token
       )
         return reply.code(403).send({ error: { code: 'CSRF_REJECTED' } });
@@ -391,7 +445,7 @@ export async function buildApp(
     const session = await ownedSession(request);
     if (!session) return reply.code(401).send({ error: { code: 'SESSION_REQUIRED' } });
     if (
-      !config.localOrigins.has(request.headers.origin ?? '') ||
+      !config.allowedOrigins.has(request.headers.origin ?? '') ||
       request.headers['x-csrf-token'] !== session.csrf_token
     )
       return reply.code(403).send({ error: { code: 'CSRF_REJECTED' } });

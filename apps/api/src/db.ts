@@ -1,9 +1,9 @@
 import pg from 'pg';
-import { readConfig } from './config.ts';
+import { readDatabaseConfig } from './config.ts';
 
 export function createPool() {
   const pool = new pg.Pool({
-    connectionString: readConfig().DATABASE_URL,
+    connectionString: readDatabaseConfig().DATABASE_URL,
     max: 5,
     connectionTimeoutMillis: 3000,
     statement_timeout: 5000,

@@ -67,7 +67,7 @@ function Badge({ children, tone = '' }: { children: ReactNode; tone?: string }) 
   return <span className={`badge ${tone}`}>{children}</span>;
 }
 
-export function AtlasApp() {
+export function AtlasApp({ accessRequired = false }: { accessRequired?: boolean }) {
   const { state: clientState, refresh: reload, enter, signOut: leave } = useWorkspace();
   const workspace = clientState.workspace;
   const data = workspace ? projectDashboard(workspace) : null;
@@ -75,6 +75,7 @@ export function AtlasApp() {
     error = clientState.problem?.message ?? '';
   const [view, setView] = useWorkspaceView();
   const [mobileNav, setMobileNav] = useState(false);
+  const [accessCode, setAccessCode] = useState('');
   const asideRef = useRef<HTMLElement>(null);
   const [search, setSearch] = useState(''),
     [filter, setFilter] = useState('all');
@@ -137,7 +138,11 @@ export function AtlasApp() {
   }
   async function enterDemo() {
     setModal(null);
-    await enter();
+    try {
+      await enter(accessCode);
+    } finally {
+      setAccessCode('');
+    }
   }
   async function signOut() {
     setModal(null);
@@ -183,7 +188,7 @@ export function AtlasApp() {
             <div className="entry-card-icon">
               <Wallet size={28} />
             </div>
-            <Badge tone="blue">YOUR LOCAL WORKSPACE</Badge>
+            <Badge tone="blue">YOUR {accessRequired ? 'DEMO' : 'LOCAL'} WORKSPACE</Badge>
             <h2>
               {state === 'expired'
                 ? 'Your demo session ended.'
@@ -218,16 +223,35 @@ export function AtlasApp() {
                 {error}
               </div>
             )}
+            {accessRequired && (
+              <label className="hosted-access-label" htmlFor="demo-access-code">
+                Demo access code
+                <input
+                  id="demo-access-code"
+                  type="password"
+                  autoComplete="off"
+                  maxLength={128}
+                  value={accessCode}
+                  disabled={state === 'loading'}
+                  onChange={(event) => setAccessCode(event.target.value)}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter' && state !== 'loading' && accessCode)
+                      void enterDemo();
+                  }}
+                  placeholder="Enter the code shared with you"
+                />
+              </label>
+            )}
             <button
               className="button primary entry-button"
-              disabled={state === 'loading'}
+              disabled={state === 'loading' || (accessRequired && !accessCode && state !== 'error')}
               onClick={() =>
                 void (state === 'error' || clientState.offline ? refresh() : enterDemo())
               }
             >
               {state === 'loading' ? (
                 <>
-                  <LoaderCircle className="spin" size={18} /> Loading local workspace
+                  <LoaderCircle className="spin" size={18} /> Loading workspace
                 </>
               ) : (
                 <>

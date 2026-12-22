@@ -2834,6 +2834,22 @@ tbody tr:last-child td {
   flex-wrap: wrap;
   margin: 16px 0;
 }
+.hosted-access-label {
+  display: grid;
+  gap: 8px;
+  margin: 20px 0 16px;
+  color: var(--ink);
+  font-size: 1rem;
+}
+.hosted-access-label input {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 14px;
+  border: 1px solid #d4dfed;
+  border-radius: 8px;
+  background: #fff;
+  color: var(--ink);
+}
 .privacy-actions .button {
   min-height: 44px;
   max-width: 100%;

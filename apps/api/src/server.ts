@@ -9,7 +9,7 @@ for (const signal of ['SIGINT', 'SIGTERM'] as const)
     void app.close();
   });
 try {
-  await app.listen({ host: '127.0.0.1', port: config.API_PORT });
+  await app.listen({ host: config.hosted ? '0.0.0.0' : '127.0.0.1', port: config.API_PORT });
 } catch (error) {
   app.log.error(error);
   await app.close();

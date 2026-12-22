@@ -12,6 +12,8 @@ coverage/
 test-results/
 playwright-report/
 .local/
+.vercel/
+.railway/
 
 # Internal planning, evidence, and agent instructions stay local.
 *.md

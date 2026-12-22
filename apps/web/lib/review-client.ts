@@ -58,7 +58,7 @@ export async function reviewRequest(
     return parsed.data;
   } catch (error) {
     if (error instanceof ReviewError) throw error;
-    throw new ReviewError('Cannot reach the local review service. Check the connection and retry.');
+    throw new ReviewError('Cannot reach the review service. Check the connection and retry.');
   } finally {
     clearTimeout(timeout);
     signal.removeEventListener('abort', abort);

@@ -11,6 +11,9 @@
     "dev": "node --env-file-if-exists=.env scripts/dev.mjs",
     "dev:web": "pnpm --filter @atlaspay/web dev",
     "dev:api": "node --env-file-if-exists=.env --import tsx --watch apps/api/src/server.ts",
+    "start:api": "node --import tsx apps/api/src/server.ts",
+    "start:worker": "node --import tsx apps/worker/src/main.ts",
+    "db:deploy": "pnpm db:migrate && pnpm demo:seed",
     "doctor": "node scripts/doctor.mjs",
     "db:up": "docker compose -f infra/compose.yaml up -d --wait",
     "db:down": "docker compose -f infra/compose.yaml down",
@@ -43,6 +46,7 @@
     "@terminal3/t3n-sdk": "5.49.0",
     "fastify": "5.12.8",
     "pg": "8.23.1",
+    "tsx": "4.23.15",
     "zod": "4.6.7"
   },
   "devDependencies": {
@@ -52,7 +56,6 @@
     "eslint": "10.15.0",
     "eslint-plugin-react-hooks": "7.1.1",
     "prettier": "3.10.1",
-    "tsx": "4.23.15",
     "typescript": "5.9.3",
     "typescript-eslint": "8.74.0"
   }

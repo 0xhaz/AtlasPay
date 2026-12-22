@@ -1,5 +1,6 @@
 import { createPool } from '../apps/api/src/db.ts';
 import { resetSession } from '../apps/api/src/financial-store.ts';
+import { assertLocalDatabase, readDatabaseConfig } from '../apps/api/src/config.ts';
 
 const id = process.argv.find((arg) => arg.startsWith('--session='))?.slice(10);
 const generation = Number(process.argv.find((arg) => arg.startsWith('--generation='))?.slice(13));
@@ -13,6 +14,7 @@ if (
   throw new Error(
     'Usage: pnpm demo:reset --session=<UUID> --generation=<current> --confirm. No global reset.',
   );
+assertLocalDatabase(readDatabaseConfig().DATABASE_URL);
 const pool = createPool();
 try {
   const result = await resetSession(pool, id, generation);

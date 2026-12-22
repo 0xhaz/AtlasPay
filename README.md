@@ -1,6 +1,6 @@
 # AtlasPay
 
-A responsive travel-wallet demo, built on localhost before hosting. All balances, accounts and activity are synthetic. The restricted Anthropic integration uses a local backend key. A T3 testnet policy, private map and separate check-only agent are provisioned; full live acceptance remains pending, so application private checks are disabled by default.
+A responsive travel-wallet demo, developed on localhost and prepared for Vercel and Railway hosting. All balances, accounts and activity are synthetic. The restricted Anthropic integration uses a backend-only key. A T3 testnet policy, private map and separate check-only agent are provisioned; full live acceptance remains pending, so application private checks are disabled by default.
 
 ## Local startup
 
@@ -63,6 +63,26 @@ pnpm demo:reset --session=<session-uuid> --generation=<current-generation> --con
 Reset creates a new generation and rotates CSRF; refresh afterward. Signing out removes the owned temporary session. `pnpm db:down` stops the dedicated database container while preserving its volume.
 
 Public implementation references: [contracts](packages/contracts/README.md), [worker](apps/worker/README.md), [test support](packages/test-support/README.md), and [third-party notices](THIRD_PARTY_NOTICES.md).
+
+## Hosted demo
+
+Deploy `apps/web` to Vercel with Node 24, the repository root lockfile and access to workspace packages. The settings in `apps/web/vercel.json` select the build commands. Deploy separate API and worker services from the repository root to Railway using `infra/Dockerfile`, with a persistent PostgreSQL service on the same private network. Apply the versioned service settings using:
+
+```sh
+node scripts/configure-railway.mjs --project=<id> --environment=<id> --api=<service-id> --worker=<service-id>
+```
+
+Set `APP_DEPLOYMENT=hosted` on all three application services. The API and worker need a private `DATABASE_URL`; only the API needs `ANTHROPIC_API_KEY` and the AI caps from `.env.example`. Keep `T3_PRIVATE_CHECKS_ENABLED=false`. API deployment runs migrations and the idempotent synthetic seed before startup. The worker runs continuously without an HTTP health check.
+
+Vercel and the API share an exact HTTPS `WEB_ORIGIN` and a random 32-byte hex `API_PROXY_SECRET`. Vercel also needs the API's HTTPS `API_ORIGIN`. The API needs `DEMO_ACCESS_CODE_HASH`, the SHA-256 hex digest of a separately generated high-entropy invitation code. Store these as platform secrets; never use `NEXT_PUBLIC_*`, commit a value or copy production secrets into preview environments. The API accepts application requests only through the authenticated gateway; health endpoints remain public. The landing page is public, and demo entry requires the invitation code. Sessions use secure, HTTP-only cookies, exact-origin checks and persistent entry/AI limits.
+
+After deployment, verify the public landing, protected entry and all six simulator outcomes through the gateway. The rehearsal requires an explicit hosted opt-in; provide the invitation through a private environment rather than a command argument:
+
+```sh
+WEB_ORIGIN=https://<frontend-host> pnpm demo:rehearse --hosted
+```
+
+Keep PostgreSQL off the public TCP network. Configure database backups where supported by the hosting plan; Railway scheduled backups require a Pro workspace. Local reset and clock tools remain restricted to the localhost demo database. Hosting does not complete T3 live acceptance or physical-device/browser QA.
 
 ## Local T3 policy preparation
 

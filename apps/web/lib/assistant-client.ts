@@ -69,7 +69,7 @@ export function createAssistantClient(fetcher: typeof fetch = fetch) {
       )
         throw error;
       throw new Error(
-        'Cannot reach the local assistant. Refresh saved status; no AI request is automatically retried.',
+        'Cannot reach the assistant. Refresh saved status; no AI request is automatically retried.',
         { cause: error },
       );
     } finally {
