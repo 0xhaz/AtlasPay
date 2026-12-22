@@ -17,27 +17,48 @@ for (const [role, service] of [
   ['api', api],
   ['worker', worker],
 ]) {
-  const args = [
-    'environment',
-    'edit',
-    '--project',
-    project,
-    '--environment',
-    environment,
-    '--message',
-    `Configure AtlasPay ${role}`,
-    '--json',
-  ];
-  for (const [path, value] of Object.entries(settings[role]))
-    args.push(
-      '--service-config',
-      service,
-      path,
-      typeof value === 'string' ? value : JSON.stringify(value),
-    );
+  // Dockerfile selection is separate from Railway's fallback Builder enum.
+  // The current native API does not accept DOCKERFILE as a Builder value.
+  const input = Object.fromEntries(
+    Object.entries(settings[role]).map(([path, value]) => [path.split('.').at(-1), value]),
+  );
   try {
-    execFileSync('railway', args, { stdio: 'pipe' });
-    console.log(`Configured AtlasPay ${role} build and runtime settings.`);
+    const result = JSON.parse(
+      execFileSync(
+        'railway',
+        [
+          'api',
+          'mutation($service:String!,$environment:String,$input:ServiceInstanceUpdateInput!){serviceInstanceUpdate(serviceId:$service,environmentId:$environment,input:$input)}',
+          '--variables',
+          '@-',
+        ],
+        { input: JSON.stringify({ service, environment, input }), encoding: 'utf8', stdio: 'pipe' },
+      ),
+    );
+    if (!result.data?.serviceInstanceUpdate || result.errors) throw Error('UPDATE_FAILED');
+    const verification = JSON.parse(
+      execFileSync(
+        'railway',
+        [
+          'api',
+          'query($project:String!){project(id:$project){environments{edges{node{id serviceInstances{edges{node{serviceId builder dockerfilePath startCommand preDeployCommand healthcheckPath healthcheckTimeout restartPolicyType restartPolicyMaxRetries sleepApplication}}}}}}}}',
+          '--variables',
+          '@-',
+        ],
+        { input: JSON.stringify({ project }), encoding: 'utf8', stdio: 'pipe' },
+      ),
+    );
+    const instance = verification.data?.project.environments.edges
+      .find(({ node }) => node.id === environment)
+      ?.node.serviceInstances.edges.find(({ node }) => node.serviceId === service)?.node;
+    if (
+      !instance ||
+      Object.entries(input).some(
+        ([key, value]) => JSON.stringify(instance[key]) !== JSON.stringify(value),
+      )
+    )
+      throw Error('READBACK_FAILED');
+    console.log(`Configured and verified AtlasPay ${role} build and runtime settings.`);
   } catch {
     console.error(
       `Railway ${role} settings were not applied. Check the selected service and supported configuration fields.`,
