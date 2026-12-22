@@ -158,6 +158,12 @@ try {
     throw new Error('Persisted activity failed');
   const page = await fetch(origin);
   if (!page.ok) throw new Error('Web page failed');
+  const landing = await page.text();
+  if (!landing.includes('id="hero-title"') || !landing.includes('href="/app"'))
+    throw new Error('Landing page or demo link failed');
+  const appPage = await fetch(`${origin}/app`);
+  if (!appPage.ok || !(await appPage.text()).includes('atlas'))
+    throw new Error('Demo app route failed');
 } finally {
   const signOut = await fetch(`${origin}/api/v1/demo/session`, {
     method: 'DELETE',

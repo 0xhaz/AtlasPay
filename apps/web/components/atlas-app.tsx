@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import Link from 'next/link';
 import { PrivacyPassport } from './privacy-passport';
 import {
   ArrowDownLeft,
@@ -51,7 +52,7 @@ const navigation: { id: View; label: string; icon: LucideIcon }[] = [
 
 function Brand() {
   return (
-    <span className="brand">
+    <Link href="/" className="brand" aria-label="AtlasPay home" style={{ textDecoration: 'none' }}>
       <span className="brand-symbol">
         <Compass size={24} strokeWidth={2.2} />
       </span>
@@ -59,7 +60,7 @@ function Brand() {
         atlas<span className="brand-pay">pay</span>
         <span className="brand-period">.</span>
       </span>
-    </span>
+    </Link>
   );
 }
 function Badge({ children, tone = '' }: { children: ReactNode; tone?: string }) {

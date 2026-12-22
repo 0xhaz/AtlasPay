@@ -14,7 +14,7 @@ pnpm demo:seed
 pnpm dev
 ```
 
-Open **http://localhost:3100** and choose **Enter the demo**. The API uses port 3101 and PostgreSQL uses loopback port 54347. `pnpm dev` starts the web, API and durable simulator worker.
+Open **http://localhost:3100** for the animated landing page and interactive explanations. Choose **Explore the demo**, then **Enter the demo** at `/app`. The API uses port 3101 and PostgreSQL uses loopback port 54347. `pnpm dev` starts the web, API and durable simulator worker.
 
 The default database password is a local development value with no external privileges. Configuration overrides belong in an ignored `.env` file; see `.env.example`. Never add a provider key to a public browser environment variable.
 
@@ -37,12 +37,12 @@ Use an isolated local database for integration tests, or stop the development wo
 
 ## Demo workflows
 
-- **Funding sources** (`/#funding`): categorized synthetic balances, pending funds and recovery amounts, kept separate by asset.
-- **Scan & pay** (`/#scan`): QR assessment, illustrative routes and explicit simulation review. Only the fictional merchant sample has demo eligibility; personal-transfer and unsupported QR codes are blocked.
-- **Privacy Passport** (`/#permissions`): explicitly request a synthetic readiness check when enabled by the operator. Reads are passive; provider errors remain unavailable, and saved results expire after one minute.
+- **Funding sources** (`/app#funding`): categorized synthetic balances, pending funds and recovery amounts, kept separate by asset.
+- **Scan & pay** (`/app#scan`): QR assessment, illustrative routes and explicit simulation review. Only the fictional merchant sample has demo eligibility; personal-transfer and unsupported QR codes are blocked.
+- **Privacy Passport** (`/app#permissions`): explicitly request a synthetic readiness check when enabled by the operator. Reads are passive; provider errors remain unavailable, and saved results expire after one minute.
 - **Local scenarios**: after review, explicitly start a scenario using labeled policy doubles, or attach a fresh saved private readiness result. The worker persists payment progress and preserves converted THB under recovery after merchant failure. A readiness observation never grants payment authority.
-- **Activity** (`/#activity`): saved simulator status, simulated receipts and PayRescue timelines, separate from preview history.
-- **Travel assistant** (`/#agent`): three guided workflows, service-grounded reports, continuity findings and owner-reviewed guidance preferences.
+- **Activity** (`/app#activity`): saved simulator status, simulated receipts and PayRescue timelines, separate from preview history.
+- **Travel assistant** (`/app#agent`): three guided workflows, service-grounded reports, continuity findings and owner-reviewed guidance preferences.
 
 No real money moves. Readiness, payment assistance, recovery and an owner-applied preference have passed separate live Claude checks. Browser/device acceptance and final T3 live acceptance remain pending. Provider doubles never count as live evidence.
 

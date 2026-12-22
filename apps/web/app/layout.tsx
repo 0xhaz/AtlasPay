@@ -2,9 +2,9 @@ import type { Metadata } from 'next';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'AtlasPay — Your money, ready for the journey',
+  title: 'AtlasPay — Go places. Stay in control.',
   description:
-    'A local travel wallet demo. Synthetic funds, transparent routes and private permissions.',
+    'Meet AtlasPay: a travel wallet demo with clear payment routes, private readiness and recovery guidance. Explore the interactive journey before trying the app.',
 };
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (

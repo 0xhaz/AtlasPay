@@ -1,5 +1,5 @@
-import { AtlasApp } from '../components/atlas-app';
+import { LandingPage } from '../components/landing-page';
 
 export default function Page() {
-  return <AtlasApp />;
+  return <LandingPage />;
 }
